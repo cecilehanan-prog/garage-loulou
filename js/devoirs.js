@@ -48,7 +48,7 @@
     Z.endScreen(shell, { medal: '📚', title: isOld() ? 'Révision terminée !' : 'Exercice terminé !', eclairs, xp: eclairs, lines, kind: 'devoirs', detail: D().id + ':' + it.id, again: back, againLabel: '📚 Mes devoirs' });
   }
 
-  const ICO = { verbes: '✏️', sujet: '🟥', mathador: '🔢', poesie: '📜', suite: '🧮', mots: '🔤', groupes: '📘', table: '✖️', phrases: '🧩', conjug: '🔁', mesures: '📏' };
+  const ICO = { verbes: '✏️', sujet: '🟥', mathador: '🔢', poesie: '📜', suite: '🧮', mots: '🔤', groupes: '📘', table: '✖️', phrases: '🧩', conjug: '🔁', mesures: '📏', familles: '👨‍👩‍👧', questions: '🏛️' };
   const itemBtn = (it, s, wid) => h('button', { class: 'devoir' + (s.done[it.id] ? ' fait' : ''), onclick: () => { Z.sfx.vroum(); Z.go('devoir', it.id, wid); } },
     h('span', { class: 'd-ico' }, s.done[it.id] ? '✅' : ICO[it.type]),
     h('span', { class: 'grow' }, it.titre, h('small', null, it.pour)),
@@ -106,7 +106,7 @@
     week = findWeek(wid);
     const it = D().items.find(i => i.id === id);
     const shell = Z.shell({ title: it.titre });
-    ({ verbes, sujet, mathador, poesie, suite, mots, groupes, table, phrases, conjug, mesures })[it.type](shell, it);
+    ({ verbes, sujet, mathador, poesie, suite, mots, groupes, table, phrases, conjug, mesures, familles, questions })[it.type](shell, it);
   };
 
   /* ---------- VERBES À ACCORDER ---------- */
@@ -865,6 +865,103 @@
     lecon();
   }
 
+  const nbErr = (e) => e ? `${e} petite${e > 1 ? 's' : ''} erreur${e > 1 ? 's' : ''}, corrigée${e > 1 ? 's' : ''}` : 'Zéro erreur ! 🔥';
+
+  /* ---------- FAMILLES DE MOTS : ranger chaque mot dans sa famille ---------- */
+  function familles(shell, it) {
+    const list = Z.shuffle(it.familles.flatMap((f, fi) => f.mots.map(m => ({ m, fi }))));
+    let n = 0, errors = 0;
+    const regle = it.familles.map(f => `La famille de ${f.nom} : ${f.sens}`).join('. ') + '.';
+    const intro = () => {
+      shell.clear(); shell.setSteps(list.length, 0);
+      const t = `${it.consigne} Des mots de la même famille ont une partie commune, et un sens qui se ressemble. ${regle}`;
+      shell.root.append(h('h2', null, '👨‍👩‍👧 ' + it.titre), Z.loulouSays(t),
+        h('div', { class: 'card rule' }, it.familles.map(f => h('div', null, f.e + ' ', h('b', null, f.nom), ' : ', f.sens))),
+        h('button', { class: 'btn orange wide', onclick: () => { Z.sfx.vroum(); ask(); } }, 'C’est parti ! ➡️'));
+    };
+    const ask = () => {
+      if (n >= list.length) return bilan();
+      shell.clear(); shell.setSteps(list.length, n);
+      const { m, fi } = list[n];
+      let tries = 0;
+      const tip = h('div', { class: 'tip', style: { display: 'none' } });
+      const grid = h('div', { class: 'choices une-col' }, it.familles.map((f, k) => {
+        const b = h('button', { class: 'choice mot', onclick: () => {
+          if (b.classList.contains('bad') || grid.dataset.done) return;
+          tries++;
+          if (k === fi) {
+            grid.dataset.done = '1'; b.classList.add('good'); Z.sfx.good(); n++;
+            Z.speak(`Oui ! ${m}, c’est la famille de ${f.nom}.`, { natural: true }).then(() => setTimeout(ask, 400)); return;
+          }
+          errors++; b.classList.add('bad'); Z.sfx.bad();
+          if (tries >= 2) [...grid.children][fi].classList.add('hint-good');
+          const g = it.familles[fi], t = `Regarde le début du mot : ${m}. On y voit « ${g.racine} », comme dans ${g.nom} : ${g.sens}.`;
+          tip.style.display = ''; tip.textContent = '💡 ' + t;
+          Z.speak((tries >= 2 ? '' : 'Pas grave, essaie encore. ') + t);
+        } }, `${f.e} famille de ${f.nom}`);
+        return b;
+      }));
+      shell.root.append(h('h2', null, 'Dans quelle famille ?'),
+        h('div', { class: 'card center row', style: { justifyContent: 'center' } }, h('div', { class: 'question', style: { fontSize: Math.min(3.2, 20 / m.length) + 'em' } }, m), Z.ear(m, { natural: true })),
+        grid, tip);
+      Z.speak(`${m} ?`, { natural: true });
+    };
+    const bilan = () => {
+      shell.clear(); shell.setSteps(list.length, list.length);
+      const t = 'Bravo ! Voici les deux familles. Recopie-les dans le tableau de ta feuille.';
+      shell.root.append(h('h2', null, '📝 Les deux familles'), Z.loulouSays(t),
+        h('div', { class: 'familles' }, it.familles.map(f => h('div', { class: 'card col famille' }, h('div', { class: 'lecon-t' }, `${f.e} ${f.nom}`), f.mots.map(w => h('div', null, w))))),
+        h('button', { class: 'btn green wide', onclick: () => { store().res[it.id] = true; reward(shell, it, 15, [`${list.length} mots rangés`, nbErr(errors), '✍️ À recopier sur la feuille']); } }, '✅ Je les ai recopiés'));
+    };
+    intro();
+  }
+
+  /* ---------- LEÇON À SAVOIR (questions / réponses) : on écoute, puis on retrouve la réponse ---------- */
+  function questions(shell, it) {
+    const qs = it.questions;
+    let n = 0, errors = 0;
+    const dit = (x) => x.dit || x.rep;
+    const lecon = () => {
+      shell.clear(); shell.setSteps(qs.length, 0);
+      const t = `${it.consigne} Touche une oreille pour écouter une question et sa réponse. Quand tu es prêt, on joue !`;
+      shell.root.append(h('h2', null, '🏛️ ' + it.titre), Z.loulouSays(t),
+        ...qs.map(x => h('div', { class: 'card col qr' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, x.q), Z.ear(`${x.q} ${dit(x)}`, { natural: true })), h('div', null, x.rep))),
+        h('button', { class: 'btn orange wide', onclick: () => { Z.sfx.vroum(); order = Z.shuffle(qs.slice()); ask(); } }, 'Je joue ➡️'));
+    };
+    let order = [];
+    const ask = () => {
+      if (n >= order.length) return reward(shell, it, 20, [`${order.length} questions de la leçon`, nbErr(errors)]);
+      shell.clear(); shell.setSteps(order.length, n);
+      const x = order[n];
+      let tries = 0;
+      const tip = h('div', { class: 'tip', style: { display: 'none' } });
+      const autres = x.faux ? x.faux.slice() : [];
+      for (const y of Z.shuffle(qs.filter(y => y !== x))) { if (autres.length >= 2) break; if (!autres.includes(y.court)) autres.push(y.court); }
+      const opts = Z.shuffle([x.court, ...autres.slice(0, 2)]);
+      const grid = h('div', { class: 'choices une-col' }, opts.map(o => {
+        const b = h('button', { class: 'choice mot reponse', onclick: () => {
+          if (b.classList.contains('bad') || grid.dataset.done) return;
+          tries++;
+          if (o === x.court) {
+            grid.dataset.done = '1'; b.classList.add('good'); Z.sfx.good(); n++;
+            tip.style.display = ''; tip.className = 'tip bon'; tip.textContent = '✅ ' + x.rep;
+            Z.speak('Oui ! ' + dit(x), { natural: true }).then(() => setTimeout(ask, 900)); return;
+          }
+          errors++; b.classList.add('bad'); Z.sfx.bad();
+          if (tries >= 2) [...grid.children].forEach((y, i) => { if (opts[i] === x.court) y.classList.add('hint-good'); });
+          tip.style.display = ''; tip.textContent = '💡 Écoute bien la question, puis essaie encore.';
+          Z.speak((tries >= 2 ? 'La bonne réponse clignote. ' : 'Pas grave, essaie encore. ') + x.q);
+        } }, o);
+        return b;
+      }));
+      shell.root.append(h('h2', null, `Question ${n + 1}`),
+        h('div', { class: 'card row' }, h('div', { class: 'grow q-hist' }, x.q), Z.ear(x.q, { natural: true })),
+        grid, tip);
+      Z.speak(x.q, { natural: true });
+    };
+    lecon();
+  }
+
   /* ---------- MESURES DE LONGUEUR : le tableau de conversion ---------- */
   const COLS = ['km', 'hm', 'dam', 'm', 'dm', 'cm', 'mm'];
   const NOMS = ['kilomètre', 'hectomètre', 'décamètre', 'mètre', 'décimètre', 'centimètre', 'millimètre'];
@@ -1047,8 +1144,14 @@
       } else if (it.type === 'conjug') {
         blocks.push(h('section', null, h('h3', null, it.consigne),
           it.verbes.map(v => h('p', null, h('b', null, v.inf + ' : '), v.formes.map((f, i) => `${PRON1[i]} ${f}`).join(', ')))));
+      } else if (it.type === 'familles') {
+        blocks.push(h('section', null, h('h3', null, it.consigne),
+          h('table', { class: 'p-grille' }, h('tr', null, it.familles.map(f => h('th', null, 'Famille de ' + f.nom))),
+            it.familles[0].mots.map((_, i) => h('tr', null, it.familles.map(f => h('td', null, res ? f.mots[i] || '' : '')))))));
+      } else if (it.type === 'questions') {
+        blocks.push(h('section', null, h('h3', null, it.titre + ' : ' + (s.done[it.id] ? `leçon révisée (${it.questions.length} questions)` : 'pas encore révisée'))));
       } else if (it.type === 'mathador') {
-        blocks.push(h('section', null, h('h3', null, `Mathador : ${it.nombres.join(' / ')} → ${cibleOf(it, d.id) || '?'}`),
+        blocks.push(h('section', null, h('h3', null, `Mathador : ${it.nombres.join(' / ')} → ${cibleOf(it, d.id) ? cibleOf(it, d.id).toLocaleString('fr-FR') : '?'}`),
           res ? res.log.map(l => h('p', null, l)) : h('p', null, '(pas encore fait)'),
           res ? h('p', null, h('b', null, `Résultat : ${res.best.toLocaleString('fr-FR')}`)) : null));
       }

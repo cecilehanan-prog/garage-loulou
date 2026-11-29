@@ -541,3 +541,13 @@ button { font-family: inherit; color: inherit; letter-spacing: inherit; cursor: 
 .conj-p { color: var(--soft); }
 @media print { #print .p-grille th { border: 1px solid #000; width: 30px; } }
 .word.insecable { white-space: nowrap; }
+
+/* Familles de mots */
+.familles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.card.famille { font-size: 1.05em; gap: 4px; padding: 12px 10px; overflow-wrap: anywhere; }
+/* Leçon à savoir (questions / réponses) */
+.card.qr { gap: 4px; font-size: 1.05em; line-height: 1.45; }
+.card.qr b { color: #1d4ed8; }
+.q-hist { font-size: 1.35em; font-weight: 700; line-height: 1.35; }
+.choices .choice.mot.reponse { font-size: 1.15em; line-height: 1.3; padding: 10px; }
+.tip.bon { background: #dcfce7; }
