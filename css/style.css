@@ -551,3 +551,4 @@ button { font-family: inherit; color: inherit; letter-spacing: inherit; cursor: 
 .q-hist { font-size: 1.35em; font-weight: 700; line-height: 1.35; }
 .choices .choice.mot.reponse { font-size: 1.15em; line-height: 1.3; padding: 10px; }
 .tip.bon { background: #dcfce7; }
+.choice.tresor-ph { font-size: 1.2em; line-height: 1.35; padding: 10px 12px; }

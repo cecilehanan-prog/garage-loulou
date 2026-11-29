@@ -25,6 +25,7 @@
    • questions: leçon à savoir. q = question, rep = réponse de la feuille,
                 court = réponse courte sur le bouton, dit = ce qui est lu (si différent),
                 faux = mauvaises réponses imposées (sinon prises dans les autres questions).
+   • tresor   : phrase du mot trésor (chaque vendredi) : mots = [mot, emoji, [3 phrases]].
    • mathador : sans « cible », Jasmin tape le nombre à atteindre la première fois.
 
    NOUVELLE SEMAINE : on DÉPLACE l'objet ci-dessous dans js/devoirs-archives.js
@@ -102,6 +103,18 @@ window.ZDEVOIRS = {
           mots: ['chaussette', 'chaussure', 'déchausser', 'chausser', 'chausson'] },
         { nom: 'chauffer', e: '🔥', racine: 'chauff', sens: 'la chaleur, ce qui chauffe',
           mots: ['chauffage', 'chauffagiste', 'chauffeur', 'chaufferie', 'échauffer'] }
+      ]
+    },
+    {
+      id: 'tresor', type: 'tresor', pour: 'Vendredi 4', titre: 'La phrase du mot trésor',
+      consigne: 'Prends un mot, fais-en ton mot trésor, et écris une phrase avec.',
+      mots: [
+        ['chaussure', '👟', ['Je lace ma chaussure avant de monter sur ma trottinette.', 'Loulou dort dans ma chaussure.', 'J’ai perdu une chaussure dans la cour.']],
+        ['chauffeur', '🚌', ['Le chauffeur du bus nous dit bonjour.', 'Plus tard, je serai chauffeur de course.', 'Le chauffeur roule doucement sous la pluie.']],
+        ['chausson', '🧦', ['Le soir, je mets mes chaussons bien chauds.', 'Loulou joue avec mon chausson.', 'Mon chausson est sous le lit.']],
+        ['chaque', '🔁', ['Chaque matin, je donne des croquettes à Loulou.', 'Je lis une BD chaque soir.', 'Chaque élève a un cahier rouge.']],
+        ['comment', '❓', ['Comment fais-tu pour rouler si vite ?', 'Je ne sais pas comment ouvrir cette boîte.', 'Comment s’appelle ton chat ?']],
+        ['complètement', '💯', ['Ma trottinette est complètement chargée.', 'Après le foot, je suis complètement mouillé.', 'Loulou a complètement vidé sa gamelle.']]
       ]
     }
   ]

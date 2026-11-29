@@ -48,7 +48,7 @@
     Z.endScreen(shell, { medal: '📚', title: isOld() ? 'Révision terminée !' : 'Exercice terminé !', eclairs, xp: eclairs, lines, kind: 'devoirs', detail: D().id + ':' + it.id, again: back, againLabel: '📚 Mes devoirs' });
   }
 
-  const ICO = { verbes: '✏️', sujet: '🟥', mathador: '🔢', poesie: '📜', suite: '🧮', mots: '🔤', groupes: '📘', table: '✖️', phrases: '🧩', conjug: '🔁', mesures: '📏', familles: '👨‍👩‍👧', questions: '🏛️' };
+  const ICO = { verbes: '✏️', sujet: '🟥', mathador: '🔢', poesie: '📜', suite: '🧮', mots: '🔤', groupes: '📘', table: '✖️', phrases: '🧩', conjug: '🔁', mesures: '📏', familles: '👨‍👩‍👧', questions: '🏛️', tresor: '💎' };
   const itemBtn = (it, s, wid) => h('button', { class: 'devoir' + (s.done[it.id] ? ' fait' : ''), onclick: () => { Z.sfx.vroum(); Z.go('devoir', it.id, wid); } },
     h('span', { class: 'd-ico' }, s.done[it.id] ? '✅' : ICO[it.type]),
     h('span', { class: 'grow' }, it.titre, h('small', null, it.pour)),
@@ -106,7 +106,7 @@
     week = findWeek(wid);
     const it = D().items.find(i => i.id === id);
     const shell = Z.shell({ title: it.titre });
-    ({ verbes, sujet, mathador, poesie, suite, mots, groupes, table, phrases, conjug, mesures, familles, questions })[it.type](shell, it);
+    ({ verbes, sujet, mathador, poesie, suite, mots, groupes, table, phrases, conjug, mesures, familles, questions, tresor })[it.type](shell, it);
   };
 
   /* ---------- VERBES À ACCORDER ---------- */
@@ -962,6 +962,36 @@
     lecon();
   }
 
+  /* ---------- PHRASE DU MOT TRÉSOR (tous les vendredis) : choisir un mot, puis une phrase à recopier ---------- */
+  function tresor(shell, it) {
+    const s = store();
+    const intro = () => {
+      shell.clear(); shell.setSteps(3, 0);
+      const t = `${it.consigne} Choisis ton mot trésor.`;
+      shell.root.append(h('h2', null, '💎 ' + it.titre), Z.loulouSays(t),
+        h('div', { class: 'choices une-col' }, it.mots.map(([m, e, ph]) => h('button', { class: 'choice mot', onclick: () => { Z.sfx.good(); Z.speak(m, { natural: true }); phrase(m, e, ph); } }, `${e} ${m}`))));
+    };
+    const phrase = (m, e, ph) => {
+      shell.clear(); shell.setSteps(3, 1);
+      const t = `Ton mot trésor : ${m}. Choisis la phrase que tu préfères. Touche l’oreille pour l’écouter.`;
+      shell.root.append(h('h2', null, `${e} ${m}`), Z.loulouSays(t),
+        ...ph.map(f => h('div', { class: 'card row' },
+          h('button', { class: 'choice tresor-ph grow', onclick: () => { Z.sfx.good(); bilan(m, e, f); } }, f), Z.ear(f, { natural: true }))),
+        h('button', { class: 'btn ghost wide', onclick: () => { Z.sfx.tap(); intro(); } }, '⬅️ Un autre mot'));
+    };
+    const bilan = (m, e, f) => {
+      s.res[it.id] = { mot: m, phrase: f }; Z.save();
+      shell.clear(); shell.setSteps(3, 2);
+      const t = `Ta phrase : ${f} Recopie-la dans ton cahier, et entoure ton mot trésor : ${m}.`;
+      shell.root.append(h('h2', null, '📝 Ma phrase du mot trésor'), Z.loulouSays(t),
+        h('div', { class: 'card row' }, h('div', { class: 'phrase grow' }, f), Z.ear(f, { natural: true })),
+        h('div', { class: 'tip' }, `✍️ Entoure ton mot trésor : ${m}`),
+        h('button', { class: 'btn green wide', onclick: () => reward(shell, it, 10, [`Mot trésor : ${m}`, '✍️ Phrase recopiée dans le cahier']) }, '✅ Je l’ai recopiée'),
+        h('button', { class: 'btn ghost wide', onclick: () => { Z.sfx.tap(); phrase(m, e, it.mots.find(x => x[0] === m)[2]); } }, '⬅️ Une autre phrase'));
+    };
+    intro();
+  }
+
   /* ---------- MESURES DE LONGUEUR : le tableau de conversion ---------- */
   const COLS = ['km', 'hm', 'dam', 'm', 'dm', 'cm', 'mm'];
   const NOMS = ['kilomètre', 'hectomètre', 'décamètre', 'mètre', 'décimètre', 'centimètre', 'millimètre'];
@@ -1150,6 +1180,8 @@
             it.familles[0].mots.map((_, i) => h('tr', null, it.familles.map(f => h('td', null, res ? f.mots[i] || '' : '')))))));
       } else if (it.type === 'questions') {
         blocks.push(h('section', null, h('h3', null, it.titre + ' : ' + (s.done[it.id] ? `leçon révisée (${it.questions.length} questions)` : 'pas encore révisée'))));
+      } else if (it.type === 'tresor') {
+        blocks.push(h('section', null, h('h3', null, 'Phrase du mot trésor'), h('p', null, res ? h('span', null, res.phrase, h('i', null, ` (mot trésor : ${res.mot})`)) : '……')));
       } else if (it.type === 'mathador') {
         blocks.push(h('section', null, h('h3', null, `Mathador : ${it.nombres.join(' / ')} → ${cibleOf(it, d.id) ? cibleOf(it, d.id).toLocaleString('fr-FR') : '?'}`),
           res ? res.log.map(l => h('p', null, l)) : h('p', null, '(pas encore fait)'),
