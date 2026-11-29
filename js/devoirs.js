@@ -106,6 +106,7 @@
     week = findWeek(wid);
     const it = D().items.find(i => i.id === id);
     const shell = Z.shell({ title: it.titre });
+    Z.plurielS = ['verbes', 'sujet', 'conjug', 'phrases'].includes(it.type);
     ({ verbes, sujet, mathador, poesie, suite, mots, groupes, table, phrases, conjug, mesures, familles, questions, tresor })[it.type](shell, it);
   };
 

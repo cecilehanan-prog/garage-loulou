@@ -10,6 +10,7 @@ Z.go = function (name, ...args) {
   app.innerHTML = '';
   window.scrollTo(0, 0);
   Z.current = name;
+  Z.plurielS = false;
   Z.applySpeed();
   Z.narrator = { mots: 'doudou', tables: 'moezeh', problemes: 'isis', devoirs: 'franklin', devoir: 'franklin', archives: 'franklin', chambre: 'loulou' }[name] || 'loulou';
   Z.screens[name](...args);

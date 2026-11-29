@@ -194,7 +194,11 @@ function speakOne(text, rate, pitch, my, v) {
     setTimeout(fin, 3000 + text.length * 150);
   });
 }
+/* Exercices de français : « ils » et « elles » sont lus « ils avec un S », « elles avec un S »,
+   pour bien les distinguer de il et elle au singulier (demande de Maman). */
+Z.avecS = (t) => String(t).replace(/\b(ils|elles)\b(\s*»)?/gi, '$1$2, avec un S,').replace(/,\s*,/g, ',').replace(/,\s*([:.?!;])/g, '$1');
 Z.speak = function (text, opts = {}) {
+  if (Z.plurielS && text) text = Z.avecS(text);
   if (!('speechSynthesis' in window) || !text) return Promise.resolve();
   const my = ++speakToken;
   speechSynthesis.cancel();
