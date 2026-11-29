@@ -52,7 +52,7 @@ window.ZDEVOIRS = {
       nombres: [3, 4, 2, 8, 1, 20, 50, 600], cible: 24022
     },
     {
-      id: 'gaulois', type: 'questions', pour: 'Histoire · leçon à savoir (1re partie)', titre: 'Celtes et Gaulois',
+      id: 'gaulois', type: 'questions', pour: 'Mardi 1er · histoire (1re partie)', titre: 'Celtes et Gaulois',
       consigne: 'Thème 2 : Celtes, Gaulois, Grecs et Romains. Voici ce que tu dois savoir répondre sur les Gaulois.',
       questions: [
         { q: 'Quels peuples composent le peuple gaulois ?', rep: 'Le peuple gaulois est composé de peuples celtes et des habitants de la France de cette époque.', court: 'Des peuples celtes et les habitants de la France de l’époque' },
@@ -65,7 +65,7 @@ window.ZDEVOIRS = {
       ]
     },
     {
-      id: 'romains', type: 'questions', pour: 'Histoire · leçon à savoir (2e partie)', titre: 'Les Romains en Gaule',
+      id: 'romains', type: 'questions', pour: 'Mardi 1er · histoire (2e partie)', titre: 'Les Romains en Gaule',
       consigne: 'Thème 2 : Celtes, Gaulois, Grecs et Romains. Voici ce que tu dois savoir répondre sur les Romains.',
       questions: [
         { q: 'Que peux-tu dire de l’armée romaine ?', rep: 'L’armée romaine est efficace, bien équipée et bien organisée.', court: 'Efficace, bien équipée et bien organisée' },
