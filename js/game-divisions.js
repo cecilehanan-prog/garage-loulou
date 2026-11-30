@@ -1,5 +1,5 @@
 /* =========================================================
-   JEU 7 — L'ATELIER DES DIVISIONS (avec Moezeh)
+   JEU 7 — L'ATELIER DES DIVISIONS (avec les deux poules, la noire et la grise)
    ---------------------------------------------------------
    Programme de CM1 : division posée d'un entier par un nombre à un
    chiffre ; sens de la division (partage, groupement) ; quotient et reste
@@ -146,7 +146,7 @@
     const shell = Z.shell({ title: 'Divisions' });
     shell.setSteps(0, 0);
     const s = dv(), next = (ETAPES.find(e => !s.done[e.n]) || ETAPES[3]).n;
-    const t = `Salut champion, c'est Moezeh ! Bienvenue à l'atelier des divisions. Diviser, c'est partager en parts égales, ou faire des paquets. On avance étape par étape : commence par l'étape ${next}.`;
+    const t = `Cot cot ! Salut champion, c'est nous, la poule noire et la poule grise ! Bienvenue à notre atelier des divisions. Diviser, c'est partager en parts égales, ou faire des paquets. On avance étape par étape : commence par l'étape ${next}.`;
     shell.root.append(h('h2', null, '➗ L’Atelier des Divisions'), Z.loulouSays(t),
       h('div', { class: 'col' }, ETAPES.map(e => h('button', {
         class: 'btn etape-div' + (e.n === next ? ' conseil' : ''),
@@ -165,7 +165,7 @@
       shell.clear(); shell.setSteps(G, 0);
       const t = `17 boulons, partagés dans 3 boîtes. Dans chaque boîte, il y a 5 boulons, et il en reste 2. 17, c'est le dividende : le nombre que je partage. 3, c'est le diviseur : en combien je partage. 5, c'est le quotient : combien dans chaque part. 2, c'est le reste. Le reste est toujours plus petit que le diviseur. On écrit : 17 égale 3 fois 5, plus 2.`;
       shell.root.append(h('h2', null, '📖 Les 4 mots de la division'),
-        Z.loulouSays('Regarde bien : on partage 17 boulons dans 3 boîtes.', { speak: false }),
+        Z.loulouSays('Regarde bien : on partage 17 boulons dans 3 boîtes. Cot cot !', { speak: false }),
         h('div', { class: 'card center col' },
           h('div', { class: 'boites' }, [0, 1, 2].map(() => h('div', { class: 'boite' }, h('div', { class: 'bt-in' }, '🔩'.repeat(5)), '📦'))),
           h('div', { class: 'reste-tas' }, 'Il reste : 🔩🔩')),

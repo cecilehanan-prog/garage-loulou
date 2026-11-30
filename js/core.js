@@ -207,10 +207,10 @@ Z.speak = function (text, opts = {}) {
      les vrais sons du mot, sans déformation. */
   const singleWord = !/\s/.test(text.trim());
   const cartoon = Z.state.settings.cartoon !== false && !opts.natural && !singleWord && opts.pitch === undefined;
-  const rate = (opts.rate || 1) * Z.state.settings.rate * (cartoon ? (({ loulou: 1.0, moezeh: 1.05, doudou: 0.95, isis: 0.98, franklin: 0.9 })[Z.narrator] || 1) : 1);
+  const rate = (opts.rate || 1) * Z.state.settings.rate * (cartoon ? (({ loulou: 1.0, moezeh: 1.05, doudou: 0.95, isis: 0.98, franklin: 0.9, poules: 1.05 })[Z.narrator] || 1) : 1);
   /* Chaque chat a sa voix : Loulou = la plus aiguë (petite voix d'enfant),
      Moezeh = un peu plus grave et tonique (le coach des maths), Doudou = douce et posée */
-  const VOICES = { franklin: { p: 1.25, r: 0.9 }, isis: { p: 1.65, r: 0.98 }, loulou: { p: 2.0, r: 1.0 }, moezeh: { p: 1.45, r: 1.05 }, doudou: { p: 1.8, r: 0.95 } };
+  const VOICES = { poules: { p: 1.75, r: 1.05 }, franklin: { p: 1.25, r: 0.9 }, isis: { p: 1.65, r: 0.98 }, loulou: { p: 2.0, r: 1.0 }, moezeh: { p: 1.45, r: 1.05 }, doudou: { p: 1.8, r: 0.95 } };
   const vc = VOICES[Z.narrator] || VOICES.loulou;
   const pitch = opts.pitch !== undefined ? opts.pitch : cartoon ? vc.p : 1.0;
   return (async () => {
@@ -532,11 +532,41 @@ Z.art.franklin = function ({ mood = 'happy' } = {}) {
   </svg>`;
 };
 
+/* ---------- Les deux poules (la noire et la grise, toujours ensemble) : l'atelier des divisions ---------- */
+Z.art.poules = function ({ mood = 'happy' } = {}) {
+  const poule = (tx, sc, flip, body, wing, shade) => {
+    const eye = mood === 'think'
+      ? `<path d="M37 31 q4 -3 8 0" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+      : `<circle cx="41" cy="31" r="4.6" fill="#fff"/><circle cx="42" cy="31.5" r="2.8" fill="#111"/><circle cx="43" cy="30" r="1" fill="#fff"/>`;
+    return `<g transform="translate(${tx} 0) scale(${flip ? -sc : sc} ${sc})">
+      <path d="M8 66 Q-6 48 4 36 Q10 50 16 52 Q8 40 14 30 Q20 46 26 54 Z" fill="${shade}"/>
+      <ellipse cx="30" cy="70" rx="25" ry="21" fill="${body}"/>
+      <path d="M14 66 Q28 56 40 68 Q30 84 16 76 Z" fill="${wing}"/>
+      <path d="M18 70 q8 -3 14 2 M18 75 q8 -2 12 2" stroke="${shade}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M30 92 v12 M38 91 v13" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M25 104 h10 M33 104 h10" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+      <path d="M36 56 Q30 36 38 26" stroke="${body}" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <circle cx="40" cy="32" r="13" fill="${body}"/>
+      <path d="M32 21 q2 -9 6 -3 q3 -8 6 -1 q4 -6 5 3 q-8 4 -17 1 Z" fill="#dc2626"/>
+      <path d="M51 31 l10 4 l-10 4 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+      <path d="M50 40 q3 8 -2 9 q-4 -2 -1 -9 Z" fill="#dc2626"/>
+      ${eye}
+      <circle cx="47" cy="38" r="2.4" fill="#f9a8a8" opacity=".7"/>
+    </g>`;
+  };
+  return `<svg viewBox="0 -4 120 134" class="cat-svg" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="60" cy="110" rx="46" ry="5" fill="rgba(0,0,0,.18)"/>
+    ${poule(116, 0.98, true, '#9ca3af', '#c7ccd3', '#6b7280')}
+    ${poule(2, 1.05, false, '#1f2026', '#3a3d4a', '#0b0c10')}
+  </svg>`;
+};
+
 /* clé de rangement des accessoires : 'cat' pour Loulou, 'cat_moezeh', 'cat_doudou', 'cat_isis' */
 Z.catKey = (id) => (!id || id === 'loulou') ? 'cat' : 'cat_' + id;
 Z.art.cat = function ({ acc, mood = 'happy', who } = {}) {
   const id = who || 'loulou';
   if (id === 'franklin') return Z.art.franklin({ mood });
+  if (id === 'poules') return Z.art.poules({ mood });
   const k = Z.CATS[id] || Z.CATS.loulou;
   const a = acc || Z.state.equip[Z.catKey(id)] || 'aucun';
   let extra = '';

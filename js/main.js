@@ -12,7 +12,7 @@ Z.go = function (name, ...args) {
   Z.current = name;
   Z.plurielS = false;
   Z.applySpeed();
-  Z.narrator = { mots: 'doudou', tables: 'moezeh', divisions: 'moezeh', divEtape: 'moezeh', problemes: 'isis', devoirs: 'franklin', devoir: 'franklin', archives: 'franklin', chambre: 'loulou' }[name] || 'loulou';
+  Z.narrator = { mots: 'doudou', tables: 'moezeh', divisions: 'poules', divEtape: 'poules', problemes: 'isis', devoirs: 'franklin', devoir: 'franklin', archives: 'franklin', chambre: 'loulou' }[name] || 'loulou';
   Z.screens[name](...args);
 };
 
@@ -111,7 +111,7 @@ Z.screens.home = function () {
   const worlds = h('div', { class: 'worlds' },
     world('w1', 'doudou', 'Le Garage des Mots', 'Avec Doudou : répare les mots', 'mots', dueWords ? `${dueWords} à revoir` : null),
     world('w2', 'moezeh', 'Grand Prix des Tables', 'Avec Moezeh : les tables de 1 à 11', 'tables'),
-    world('w7', 'moezeh', 'L’Atelier des Divisions', 'Avec Moezeh : apprends à poser une division', 'divisions', Z.divBadge()),
+    world('w7', 'poules', 'L’Atelier des Divisions', 'Avec les deux poules : apprends à poser une division', 'divisions', Z.divBadge()),
     world('w3', 'isis', 'Détective Isis', 'Résous les problèmes comme un pro', 'problemes'),
     world('w4', 'loulou', 'Le Permis Trottinette', 'Avec Loulou : la route, le marché…', 'route'),
     (() => { const n = Z.devoirsLeft();
