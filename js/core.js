@@ -532,7 +532,7 @@ Z.art.franklin = function ({ mood = 'happy' } = {}) {
   </svg>`;
 };
 
-/* ---------- Les deux poules (la noire et la grise, toujours ensemble) : l'atelier des divisions ---------- */
+/* ---------- Coquillette (la noire, à gauche) et Omelette (la grise, à droite), toujours ensemble : l'atelier des divisions ---------- */
 Z.art.poules = function ({ mood = 'happy' } = {}) {
   const poule = (tx, sc, flip, body, wing, shade) => {
     const eye = mood === 'think'

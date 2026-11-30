@@ -1,5 +1,5 @@
 /* =========================================================
-   JEU 7 — L'ATELIER DES DIVISIONS (avec les deux poules, la noire et la grise)
+   JEU 7 — L'ATELIER DES DIVISIONS (avec Coquillette, la poule noire, et Omelette, la poule grise)
    ---------------------------------------------------------
    Programme de CM1 : division posée d'un entier par un nombre à un
    chiffre ; sens de la division (partage, groupement) ; quotient et reste
@@ -146,7 +146,7 @@
     const shell = Z.shell({ title: 'Divisions' });
     shell.setSteps(0, 0);
     const s = dv(), next = (ETAPES.find(e => !s.done[e.n]) || ETAPES[3]).n;
-    const t = `Cot cot ! Salut champion, c'est nous, la poule noire et la poule grise ! Bienvenue à notre atelier des divisions. Diviser, c'est partager en parts égales, ou faire des paquets. On avance étape par étape : commence par l'étape ${next}.`;
+    const t = `Cot cot ! Salut champion, c'est nous, Coquillette la poule noire et Omelette la poule grise ! Bienvenue à notre atelier des divisions. Diviser, c'est partager en parts égales, ou faire des paquets. On avance étape par étape : commence par l'étape ${next}.`;
     shell.root.append(h('h2', null, '➗ L’Atelier des Divisions'), Z.loulouSays(t),
       h('div', { class: 'col' }, ETAPES.map(e => h('button', {
         class: 'btn etape-div' + (e.n === next ? ' conseil' : ''),
