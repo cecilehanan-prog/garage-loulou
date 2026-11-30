@@ -552,3 +552,45 @@ button { font-family: inherit; color: inherit; letter-spacing: inherit; cursor: 
 .choices .choice.mot.reponse { font-size: 1.15em; line-height: 1.3; padding: 10px; }
 .tip.bon { background: #dcfce7; }
 .choice.tresor-ph { font-size: 1.2em; line-height: 1.35; padding: 10px 12px; }
+
+/* ---------- L'Atelier des Divisions ---------- */
+.world.w7 { background: linear-gradient(135deg, #db2777, #9d174d); }
+.c-dividende { color: #1d4ed8; } .c-diviseur { color: #c2410c; } .c-quotient { color: #15803d; } .c-reste { color: #dc2626; }
+.etape-div { display: flex; align-items: center; gap: 12px; text-align: left; background: #fff; border: 3px solid var(--line); color: var(--ink); min-height: 72px; }
+.etape-div small { display: block; font-weight: 400; font-size: .8em; opacity: .8; }
+.etape-div.conseil { border-color: #db2777; box-shadow: 0 0 0 4px #fbcfe8; }
+.ed-ico { font-size: 1.8em; } .ed-st { font-size: .9em; white-space: nowrap; }
+.potence { display: inline-flex; align-items: flex-start; font-size: 2.1em; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; margin: 4px auto; }
+.pot-left { padding-right: 8px; }
+.pot-row { display: flex; border-radius: 8px; }
+.pot-row .cell { display: inline-block; width: .78em; text-align: center; }
+.pot-row .cell.ul { border-bottom: 3px solid var(--ink); }
+.pot-row .cell.down { animation: popin .5s; color: #1d4ed8; }
+.pot-row.hl, .pot-row .cell.hl, .pot-d.hl, .pot-q.hl { background: #fde68a; box-shadow: 0 0 0 3px #fde68a; animation: pulse 1s ease-in-out infinite; border-radius: 6px; }
+.a-abaisser { background: #bfdbfe; border-radius: 6px; animation: pulse .9s ease-in-out infinite; cursor: pointer; }
+.pot-right { border-left: 4px solid var(--ink); min-width: 2.2em; align-self: stretch; }
+.pot-d { border-bottom: 4px solid var(--ink); padding: 0 10px; text-align: left; }
+.pot-q { padding: 0 10px; text-align: left; min-height: 1.25em; }
+.potence.touchable [data-role="dividende"], .potence.touchable [data-role="reste"], .potence.touchable .pot-d, .potence.touchable .pot-q { cursor: pointer; }
+.hint-row { box-shadow: 0 0 0 4px #bbf7d0; border-radius: 6px; animation: pulse 1s ease-in-out infinite; }
+.pastille { min-width: 2em; text-align: center; font-weight: 700; font-size: 1.3em; background: #fff; border: 3px solid currentColor; border-radius: 12px; padding: 0 6px; }
+.def-mot { gap: 10px; align-items: center; }
+.egalite { font-size: 1.3em; font-weight: 700; text-align: center; margin-top: 6px; white-space: nowrap; }
+.preuve { font-size: 1.3em; font-weight: 700; text-align: center; white-space: nowrap; }
+.preuve-t { font-weight: 700; text-align: center; margin-top: 4px; }
+.boites { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+.boites.tour .bt-in { animation: popin .35s; }
+.boite { display: flex; flex-direction: column; align-items: center; font-size: 1.6em; background: #fff7ed; border: 3px dashed #fdba74; border-radius: 14px; padding: 4px 6px; min-width: 64px; }
+.bt-in { font-size: .62em; min-height: 1.3em; max-width: 3.3em; text-align: center; line-height: 1.15; overflow-wrap: anywhere; }
+.tas { font-size: 1.5em; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+.tas-t { font-weight: 700; }
+.reste-tas { font-weight: 700; margin-top: 6px; }
+.table-strip { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin: 6px 0; }
+.table-strip .ts-t { font-weight: 700; width: 100%; text-align: center; }
+.table-strip .ts { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 2px 8px; font-weight: 700; font-size: 1.1em; }
+.table-strip .ts.on { background: #dcfce7; border-color: #16a34a; }
+.question.q-div { font-size: 1.6em; letter-spacing: .02em; }
+.consigne-div { font-size: 1.2em; text-align: center; }
+.gestes div { font-size: 1.05em; }
+.choices .choice.mot.c-dividende, .choices .choice.mot.c-diviseur, .choices .choice.mot.c-quotient, .choices .choice.mot.c-reste { font-weight: 700; }
+.potence.mono .c-dividende, .potence.mono .c-diviseur, .potence.mono .c-quotient, .potence.mono .c-reste { color: var(--ink); }
