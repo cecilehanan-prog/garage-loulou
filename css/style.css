@@ -594,3 +594,5 @@ button { font-family: inherit; color: inherit; letter-spacing: inherit; cursor: 
 .gestes div { font-size: 1.05em; }
 .choices .choice.mot.c-dividende, .choices .choice.mot.c-diviseur, .choices .choice.mot.c-quotient, .choices .choice.mot.c-reste { font-weight: 700; }
 .potence.mono .c-dividende, .potence.mono .c-diviseur, .potence.mono .c-quotient, .potence.mono .c-reste { color: var(--ink); }
+.tabs.cat-pick { display: grid; grid-template-columns: repeat(3, 1fr); }
+.tabs > button { flex: 1; min-width: 0; }

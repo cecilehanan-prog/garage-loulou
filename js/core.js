@@ -533,8 +533,19 @@ Z.art.franklin = function ({ mood = 'happy' } = {}) {
 };
 
 /* ---------- Coquillette (la noire, à gauche) et Omelette (la grise, à droite), toujours ensemble : l'atelier des divisions ---------- */
+Z.POULES = {
+  coquillette: { name: 'Coquillette', body: '#1f2026', wing: '#3a3d4a', shade: '#0b0c10' },
+  omelette: { name: 'Omelette', body: '#9ca3af', wing: '#c7ccd3', shade: '#6b7280' }
+};
 Z.art.poules = function ({ mood = 'happy' } = {}) {
-  const poule = (tx, sc, flip, body, wing, shade) => {
+  return Z.pouleSvg([[116, 0.98, true, 'omelette'], [2, 1.05, false, 'coquillette']], mood);
+};
+/* une poule seule (garage) */
+Z.art.poule = function (id, { acc, mood = 'happy' } = {}) {
+  return Z.pouleSvg([[24, 1.2, false, id, acc]], mood, -12);
+};
+Z.pouleSvg = function (list, mood, dy = 0) {
+  const poule = (tx, sc, flip, body, wing, shade, acc) => {
     const eye = mood === 'think'
       ? `<path d="M37 31 q4 -3 8 0" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
       : `<circle cx="41" cy="31" r="4.6" fill="#fff"/><circle cx="42" cy="31.5" r="2.8" fill="#111"/><circle cx="43" cy="30" r="1" fill="#fff"/>`;
@@ -552,23 +563,21 @@ Z.art.poules = function ({ mood = 'happy' } = {}) {
       <path d="M50 40 q3 8 -2 9 q-4 -2 -1 -9 Z" fill="#dc2626"/>
       ${eye}
       <circle cx="47" cy="38" r="2.4" fill="#f9a8a8" opacity=".7"/>
+      ${acc && acc !== 'aucun' ? `<g transform="translate(${acc === 'lunettes' ? '4 6' : (acc === 'bandana' || acc === 'noeud') ? '5 12' : '10 6'}) scale(.5)">${Z.catAcc(acc)}</g>` : ''}
     </g>`;
   };
   return `<svg viewBox="0 -4 120 134" class="cat-svg" xmlns="http://www.w3.org/2000/svg">
     <ellipse cx="60" cy="110" rx="46" ry="5" fill="rgba(0,0,0,.18)"/>
-    ${poule(116, 0.98, true, '#9ca3af', '#c7ccd3', '#6b7280')}
-    ${poule(2, 1.05, false, '#1f2026', '#3a3d4a', '#0b0c10')}
+    <g transform="translate(0 ${dy})">
+    ${list.map(([tx, sc, flip, id, acc]) => { const c = Z.POULES[id]; return poule(tx, sc, flip, c.body, c.wing, c.shade, acc || Z.state.equip[Z.catKey(id)] || 'aucun'); }).join('')}
+    </g>
   </svg>`;
 };
 
 /* clé de rangement des accessoires : 'cat' pour Loulou, 'cat_moezeh', 'cat_doudou', 'cat_isis' */
 Z.catKey = (id) => (!id || id === 'loulou') ? 'cat' : 'cat_' + id;
-Z.art.cat = function ({ acc, mood = 'happy', who } = {}) {
-  const id = who || 'loulou';
-  if (id === 'franklin') return Z.art.franklin({ mood });
-  if (id === 'poules') return Z.art.poules({ mood });
-  const k = Z.CATS[id] || Z.CATS.loulou;
-  const a = acc || Z.state.equip[Z.catKey(id)] || 'aucun';
+/* accessoire du garage, dessiné dans le repère d'une tête de chat (centre 60,52) */
+Z.catAcc = function (a) {
   let extra = '';
   if (a === 'bandana') extra = `<path d="M38 78 L82 78 L60 96 Z" fill="#ef4444"/><circle cx="60" cy="84" r="3" fill="#fff"/>`;
   if (a === 'lunettes') extra = `<rect x="36" y="46" width="20" height="13" rx="5" fill="#111827" stroke="#facc15" stroke-width="2.5"/><rect x="64" y="46" width="20" height="13" rx="5" fill="#111827" stroke="#facc15" stroke-width="2.5"/><path d="M56 52 H64" stroke="#facc15" stroke-width="3"/>`;
@@ -577,6 +586,16 @@ Z.art.cat = function ({ acc, mood = 'happy', who } = {}) {
   if (a === 'casquette') extra = `<path d="M36 30 a24 19 0 0 1 48 0 z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/><path d="M34 30 h54 q-4 7 -28 6 q-22 0 -26 -6z" fill="#1e40af"/><circle cx="60" cy="13" r="2.5" fill="#1e3a8a"/>`;
   if (a === 'chapeau') extra = `<path d="M44 22 L48 -2 L72 -2 L76 22 Z" fill="#111827"/><rect x="34" y="20" width="52" height="6" rx="3" fill="#111827"/><rect x="46" y="14" width="28" height="5" fill="#7c3aed"/><path d="M64 4 l2 4 l4 0 l-3 3 l1 4 l-4 -2 l-4 2 l1 -4 l-3 -3 l4 0z" fill="#facc15"/>`;
   if (a === 'casque') extra = `<path d="M34 30 a26 22 0 0 1 52 0 z" fill="${Z.colorOf(Z.state.equip.color)}" stroke="#374151" stroke-width="2"/>`;
+  return extra;
+};
+Z.art.cat = function ({ acc, mood = 'happy', who } = {}) {
+  const id = who || 'loulou';
+  if (id === 'franklin') return Z.art.franklin({ mood });
+  if (id === 'poules') return Z.art.poules({ mood });
+  if (Z.POULES[id]) return Z.art.poule(id, { acc, mood });
+  const k = Z.CATS[id] || Z.CATS.loulou;
+  const a = acc || Z.state.equip[Z.catKey(id)] || 'aucun';
+  const extra = Z.catAcc(a);
   const eye = (x) => `<ellipse cx="${x}" cy="53" rx="6.5" ry="7.5" fill="${k.eye}"/><ellipse cx="${x}" cy="53" rx="2.4" ry="6" fill="#111"/><circle cx="${x + 2}" cy="50" r="1.8" fill="#fff"/>`;
   const eyes = mood === 'think'
     ? `<path d="M42 54 q6 -4 12 0 M66 54 q6 -4 12 0" stroke="${k.eye}" stroke-width="4" fill="none" stroke-linecap="round"/>`

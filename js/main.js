@@ -189,14 +189,14 @@ Z.screens.garage = function (tab = 'model') {
   const preview = h('div', { class: 'scene', style: { height: '190px' } },
     h('div', { class: 'ground' }), Z.svg(Z.art.rider(), 'rider'), Z.svg(Z.art.cat({ who: tab === 'cat' ? (Z.garageCat || 'loulou') : 'loulou' }), 'cat'));
   const tabs = h('div', { class: 'tabs' },
-    [['model', '🛴 Modèle'], ['color', '🎨 Couleur'], ['helmet', '⛑️ Casque'], ['cat', '🐱 Chats']].map(([k, l]) =>
+    [['model', '🛴 Modèle'], ['color', '🎨 Couleur'], ['helmet', '⛑️ Casque'], ['cat', '🐾 Amis']].map(([k, l]) =>
       h('button', { class: tab === k ? 'on' : '', onclick: () => { Z.sfx.tap(); Z.go('garage', k); } }, l)));
   const lvl = Z.levelInfo().lvl;
   const who = Z.garageCat || 'loulou', key = tab === 'cat' ? Z.catKey(who) : tab;
   if (!st.owned[key]) st.owned[key] = ['aucun'];
   if (!st.equip[key]) st.equip[key] = 'aucun';
-  const catPick = tab === 'cat' ? h('div', { class: 'tabs cat-pick' }, ['loulou', 'moezeh', 'doudou', 'isis'].map(c =>
-    h('button', { class: who === c ? 'on' : '', onclick: () => { Z.sfx.tap(); Z.garageCat = c; Z.go('garage', 'cat'); } }, Z.svg(Z.art.cat({ who: c }), 'pick-cat'), Z.CATS[c].name))) : null;
+  const catPick = tab === 'cat' ? h('div', { class: 'tabs cat-pick' }, ['loulou', 'moezeh', 'doudou', 'isis', 'coquillette', 'omelette'].map(c =>
+    h('button', { class: who === c ? 'on' : '', onclick: () => { Z.sfx.tap(); Z.garageCat = c; Z.go('garage', 'cat'); } }, Z.svg(Z.art.cat({ who: c }), 'pick-cat'), (Z.CATS[c] || Z.POULES[c]).name))) : null;
   const list = tab === 'model' ? ZDATA.models : tab === 'color' ? ZDATA.colors : tab === 'helmet' ? ZDATA.helmets : ZDATA.catItems;
   const grid = h('div', { class: 'shop-grid' }, list.map(it => {
     const owned = st.owned[key].includes(it.id), on = st.equip[key] === it.id;
@@ -215,7 +215,7 @@ Z.screens.garage = function (tab = 'model') {
         Z.sfx.coin(); Z.sfx.win(); Z.confetti(); Z.speak(`Super ! ${it.name} !`);
         Z.go('garage', tab);
       }
-    }, vis, h('div', null, tab === 'cat' && it.id === 'aucun' ? `${Z.CATS[who].name} tout simple` : it.name), tab === 'model' && it.bonus ? h('div', { class: 'small-note' }, `+${it.bonus} km/h`) : null, owned ? h('div', { class: 'price' }, on ? '✅ Choisi' : 'À toi') : h('div', { class: 'price' }, it.lvl && lvl < it.lvl ? `🔒 Niveau ${it.lvl}` : `${it.price} ⚡`));
+    }, vis, h('div', null, tab === 'cat' && it.id === 'aucun' ? `${(Z.CATS[who] || Z.POULES[who]).name} tout${Z.POULES[who] ? 'e' : ''} simple` : it.name), tab === 'model' && it.bonus ? h('div', { class: 'small-note' }, `+${it.bonus} km/h`) : null, owned ? h('div', { class: 'price' }, on ? '✅ Choisi' : 'À toi') : h('div', { class: 'price' }, it.lvl && lvl < it.lvl ? `🔒 Niveau ${it.lvl}` : `${it.price} ⚡`));
   }));
   const nav = h('div', { class: 'nav' },
     h('button', { onclick: () => { Z.sfx.tap(); Z.go('home'); } }, h('span', null, '🏠'), 'Monde'),
