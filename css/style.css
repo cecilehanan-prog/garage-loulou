@@ -596,3 +596,9 @@ button { font-family: inherit; color: inherit; letter-spacing: inherit; cursor: 
 .potence.mono .c-dividende, .potence.mono .c-diviseur, .potence.mono .c-quotient, .potence.mono .c-reste { color: var(--ink); }
 .tabs.cat-pick { display: grid; grid-template-columns: repeat(3, 1fr); }
 .tabs > button { flex: 1; min-width: 0; }
+
+/* ---------- Opérations posées (devoirs) ---------- */
+.operation { display: inline-block; font-size: 2em; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.operation .cell.ret { font-size: .5em; width: 1.56em; color: #dc2626; vertical-align: bottom; }
+.operation .ret-row { min-height: .7em; }
+.operation .res { color: #15803d; }

@@ -48,7 +48,7 @@
     Z.endScreen(shell, { medal: '📚', title: isOld() ? 'Révision terminée !' : 'Exercice terminé !', eclairs, xp: eclairs, lines, kind: 'devoirs', detail: D().id + ':' + it.id, again: back, againLabel: '📚 Mes devoirs' });
   }
 
-  const ICO = { verbes: '✏️', sujet: '🟥', mathador: '🔢', poesie: '📜', suite: '🧮', mots: '🔤', groupes: '📘', table: '✖️', phrases: '🧩', conjug: '🔁', mesures: '📏', familles: '👨‍👩‍👧', questions: '🏛️', tresor: '💎' };
+  const ICO = { verbes: '✏️', sujet: '🟥', mathador: '🔢', poesie: '📜', suite: '🧮', mots: '🔤', groupes: '📘', table: '✖️', phrases: '🧩', conjug: '🔁', mesures: '📏', familles: '👨‍👩‍👧', questions: '🏛️', tresor: '💎', pose: '✍️', trous: '🔡' };
   const itemBtn = (it, s, wid) => h('button', { class: 'devoir' + (s.done[it.id] ? ' fait' : ''), onclick: () => { Z.sfx.vroum(); Z.go('devoir', it.id, wid); } },
     h('span', { class: 'd-ico' }, s.done[it.id] ? '✅' : ICO[it.type]),
     h('span', { class: 'grow' }, it.titre, h('small', null, it.pour)),
@@ -106,8 +106,8 @@
     week = findWeek(wid);
     const it = D().items.find(i => i.id === id);
     const shell = Z.shell({ title: it.titre });
-    Z.plurielS = ['verbes', 'sujet', 'conjug', 'phrases'].includes(it.type);
-    ({ verbes, sujet, mathador, poesie, suite, mots, groupes, table, phrases, conjug, mesures, familles, questions, tresor })[it.type](shell, it);
+    Z.plurielS = ['verbes', 'sujet', 'conjug', 'phrases', 'trous'].includes(it.type);
+    ({ verbes, sujet, mathador, poesie, suite, mots, groupes, table, phrases, conjug, mesures, familles, questions, tresor, pose, trous })[it.type](shell, it);
   };
 
   /* ---------- VERBES À ACCORDER ---------- */
@@ -358,9 +358,9 @@
     if (!p.texte) return null;
     let lines = p.texte.split('\n').map(l => l.trim());
     while (lines.length && !lines[lines.length - 1]) lines.pop();
-    if (p.part === '23' && !it.entier) {
+    if ((p.part === '23' || p.part === '13') && !it.entier) {
       const real = lines.map((l, i) => l ? i : -1).filter(i => i >= 0);
-      const keep = real[Math.ceil(real.length * 2 / 3) - 1];
+      const keep = real[Math.ceil(real.length * (p.part === '13' ? 1 : 2) / 3) - 1];
       lines = lines.slice(0, keep + 1);
     }
     return lines;
@@ -534,11 +534,11 @@
     const p = poemOf(it.titre) || {};
     const ta = h('textarea', { rows: 12, placeholder: 'Un vers par ligne.\nUne ligne vide entre deux strophes.' });
     ta.value = p.texte || '';
-    const part = h('select', null, h('option', { value: 'tout' }, 'En entier'), h('option', { value: '23' }, 'Les 2 premiers tiers'));
-    part.value = p.part || 'tout';
+    const part = h('select', null, h('option', { value: 'tout' }, 'En entier'), h('option', { value: '23' }, 'Les 2 premiers tiers'), h('option', { value: '13' }, 'Le premier tiers'));
+    part.value = p.part || it.part || 'tout';
     shell.root.append(h('div', { class: 'parent col' },
       h('h2', null, '⚙️ Pour Maman : la poésie'),
-      h('p', null, `Tape ou colle le texte de « ${it.titre} » (${it.auteur}), tel qu’il est dans le cahier de Jasmin. Il reste seulement sur ce téléphone.`),
+      h('p', null, `Tape ou colle le texte de « ${it.titre} »${it.auteur ? ` (${it.auteur})` : ''}, tel qu’il est dans le cahier de Jasmin. Il reste seulement sur ce téléphone.`),
       h('label', null, 'Texte de la poésie'), ta,
       h('label', null, 'À apprendre'), part,
       h('button', { class: 'btn green wide', onclick: () => {
@@ -812,17 +812,21 @@
   /* ---------- CONJUGAISON : la leçon lue, puis on choisit la bonne forme ---------- */
   const PRON = ['je', 'tu', 'il, elle, on', 'nous', 'vous', 'ils, elles'];
   const PRON1 = ['je', 'tu', 'il', 'nous', 'vous', 'ils'];
+  /* « je ai » → « j’ai » (passé composé, verbes qui commencent par une voyelle) */
+  const voy = (f) => /^[aeiouyéèêâîôûh]/i.test(f);
+  const pro = (i, f) => i === 0 && voy(f) ? 'j’' : PRON[i];
+  const pro1 = (i, f) => i === 0 && voy(f) ? 'j’' : PRON1[i] + ' ';
   function conjug(shell, it) {
     const s = store();
     const res = s.res[it.id] = s.res[it.id] || {};
     let vi = 0, errors = 0;
     const tableau = (v, cur) => h('div', { class: 'card col lecon conj' }, v.formes.map((f, i) => h('div', { class: 'conj-l' + (i === cur ? ' cur' : '') },
-      h('span', { class: 'conj-p' }, PRON[i]), ' ', h('b', null, cur === undefined || i !== cur ? f : '…'))));
+      h('span', { class: 'conj-p' }, pro(i, f)), pro(i, f).endsWith('’') ? '' : ' ', h('b', null, cur === undefined || i !== cur ? f : '…'))));
     const lecon = () => {
       if (vi >= it.verbes.length) return reward(shell, it, 20, [it.verbes.map(v => v.inf).join(' et ') + ' au ' + it.temps, errors ? `${errors} petite${errors > 1 ? 's' : ''} erreur${errors > 1 ? 's' : ''}, corrigée${errors > 1 ? 's' : ''}` : 'Zéro erreur ! 🔥']);
       const v = it.verbes[vi];
       shell.clear(); shell.setSteps(it.verbes.length * 6, vi * 6);
-      const lu = `Le verbe ${v.inf}, au ${it.temps}. ` + v.formes.map((f, i) => `${PRON1[i]} ${f}`).join(', ') + '. ' + v.astuce;
+      const lu = `Le verbe ${v.inf}, au ${it.temps}. ` + v.formes.map((f, i) => `${pro1(i, f)}${f}`).join(', ') + '. ' + v.astuce;
       shell.root.append(h('h2', null, `🔁 ${v.inf[0].toUpperCase() + v.inf.slice(1)} (${v.groupe === 1 ? '1er' : v.groupe + 'e'} groupe)`),
         Z.loulouSays(v.astuce, { speak: false }), tableau(v),
         h('div', { class: 'row', style: { justifyContent: 'center' } }, Z.ear(lu, { natural: true })),
@@ -847,7 +851,7 @@
             if (o === good) {
               grid.dataset.done = '1'; b.classList.add('good'); Z.sfx.good();
               res[v.inf + p] = tries; Z.save(); q++;
-              Z.speak(`${PRON1[p]} ${good}`, { natural: true }).then(() => setTimeout(next, 400)); return;
+              Z.speak(`${pro1(p, good)}${good}`, { natural: true }).then(() => setTimeout(next, 400)); return;
             }
             errors++; b.classList.add('bad'); Z.sfx.bad();
             if (tries >= 2) [...grid.children].forEach((x, i) => { if (opts[i] === good) x.classList.add('hint-good'); });
@@ -857,7 +861,7 @@
           return b;
         }));
         shell.root.append(h('h2', null, `${v.inf} au ${it.temps}`),
-          h('div', { class: 'card center row', style: { justifyContent: 'center' } }, h('div', { class: 'question' }, `${PRON[p]} …`), Z.ear(`${v.inf}, avec ${PRON1[p]}`)),
+          h('div', { class: 'card center row', style: { justifyContent: 'center' } }, h('div', { class: 'question' }, `${pro(p, good)}${pro(p, good).endsWith('’') ? '' : ' '}…`), Z.ear(`${v.inf}, avec ${PRON1[p]}`)),
           h('div', { class: 'hint center' }, 'Choisis la bonne forme :'), grid, tip);
         Z.speak(`${v.inf}, avec ${PRON1[p]} ?`);
       };
@@ -974,8 +978,10 @@
     };
     const phrase = (m, e, ph) => {
       shell.clear(); shell.setSteps(3, 1);
-      const t = `Ton mot trésor : ${m}. Choisis la phrase que tu préfères. Touche l’oreille pour l’écouter.`;
+      const sens = (it.mots.find(x => x[0] === m) || [])[3];
+      const t = `Ton mot trésor : ${m}.${sens ? ` ${m[0].toUpperCase() + m.slice(1)}, ça veut dire : ${sens}.` : ''} Choisis la phrase que tu préfères. Touche l’oreille pour l’écouter.`;
       shell.root.append(h('h2', null, `${e} ${m}`), Z.loulouSays(t),
+        sens ? h('div', { class: 'tip' }, `📖 ${m} : ${sens}`) : null,
         ...ph.map(f => h('div', { class: 'card row' },
           h('button', { class: 'choice tresor-ph grow', onclick: () => { Z.sfx.good(); bilan(m, e, f); } }, f), Z.ear(f, { natural: true }))),
         h('button', { class: 'btn ghost wide', onclick: () => { Z.sfx.tap(); intro(); } }, '⬅️ Un autre mot'));
@@ -991,6 +997,83 @@
         h('button', { class: 'btn ghost wide', onclick: () => { Z.sfx.tap(); phrase(m, e, it.mots.find(x => x[0] === m)[2]); } }, '⬅️ Une autre phrase'));
     };
     intro();
+  }
+
+
+  /* ---------- CALCULS POSÉS : multiplication et division, pas à pas ---------- */
+  function pose(shell, it) {
+    let k = 0, errors = 0;
+    const nom = ([op, a, b]) => op === '×' ? `${a} × ${b}` : `${a} ÷ ${b}`;
+    const intro = () => {
+      shell.clear(); shell.setSteps(it.calculs.length, 0);
+      const t = `${it.consigne} On les pose ensemble, étape par étape. Prends ton cahier : tu écris en même temps que moi.`;
+      shell.root.append(h('h2', null, '✍️ ' + it.titre), Z.loulouSays(t),
+        h('div', { class: 'col' }, it.calculs.map(c => h('div', { class: 'card center' }, h('div', { class: 'question q-div' }, nom(c))))),
+        h('button', { class: 'btn orange wide', onclick: () => { Z.sfx.vroum(); un(); } }, 'On pose ! ➡️'));
+    };
+    const un = () => {
+      if (k >= it.calculs.length) {
+        store().res[it.id] = { fait: true }; Z.save();
+        return reward(shell, it, 20, [it.calculs.map(nom).join(' · '), nbErr(errors)]);
+      }
+      const [op, a, b] = it.calculs[k];
+      const label = k + 1 < it.calculs.length ? 'Calcul suivant ➡️' : 'J’ai fini ! 🏁';
+      const fini = (e) => { errors += e; k++; un(); };
+      if (op === '×') Z.mulPosee(shell, a, b, fini, { label });
+      else Z.divPosee(shell, a, b, fini, { label });
+      shell.setSteps(it.calculs.length, k);
+    };
+    intro();
+  }
+
+  /* ---------- PHRASES À TROUS (é ou er…) : « ¤ » = un trou, it.phrases = [[texte, [bonnes fins]]] ---------- */
+  function trous(shell, it) {
+    const items = [];
+    it.phrases.forEach(([t, fins]) => { const parts = t.split('¤'); fins.forEach((f, i) => items.push({ t, parts, i, f })); });
+    let n = 0, errors = 0;
+    const lecon = () => {
+      shell.clear(); shell.setSteps(items.length, 0);
+      shell.root.append(h('h2', null, '🔡 ' + it.titre), Z.loulouSays(it.astuce),
+        it.exemples ? h('div', { class: 'card col' }, it.exemples.map(e => h('div', null, e))) : null,
+        h('button', { class: 'btn orange wide', onclick: () => { Z.sfx.vroum(); ask(); } }, 'Je m’entraîne ➡️'));
+    };
+    /* la phrase avec ses trous : ceux d'avant sont remplis, celui-ci montre « … » (ou la réponse) */
+    const vu = (x, rempli) => {
+      const fins = it.phrases.find(p => p[0] === x.t)[1];
+      return x.parts.map((p, j) => j === 0 ? p : (j - 1 < x.i ? fins[j - 1] : j - 1 === x.i ? (rempli == null ? '…' : rempli) : '…') + p).join('');
+    };
+    const ask = () => {
+      if (n >= items.length) return reward(shell, it, 20, [`${items.length} trous complétés`, nbErr(errors)]);
+      const x = items[n];
+      shell.clear(); shell.setSteps(items.length, n);
+      const mot = (x.parts[x.i].match(/[\wÀ-ÿ’']+$/) || [''])[0];
+      const tip = h('div', { class: 'tip', style: { display: 'none' } });
+      let tries = 0;
+      const lire = vu(x, '').replace(/…/g, '');
+      const grid = h('div', { class: 'choices' }, it.choix.map(o => {
+        const b = h('button', { class: 'choice mot', onclick: () => {
+          if (b.classList.contains('bad') || grid.dataset.done) return;
+          tries++;
+          if (o === x.f) {
+            grid.dataset.done = '1'; b.classList.add('good'); Z.sfx.good(); n++;
+            const full = vu(x, x.f);
+            tip.style.display = ''; tip.className = 'tip bon'; tip.textContent = '✅ ' + mot + x.f + ' : ' + it.pourquoi[x.f];
+            ph.textContent = full;
+            Z.speak(full.replace(/…/g, ''), { natural: true }).then(() => setTimeout(ask, 700)); return;
+          }
+          errors++; b.classList.add('bad'); Z.sfx.bad();
+          if (tries >= 2) [...grid.children].forEach((y, i) => { if (it.choix[i] === x.f) y.classList.add('hint-good'); });
+          tip.style.display = ''; tip.textContent = '💡 ' + it.indice(mot, x.f);
+          Z.speak(it.indice(mot, x.f));
+        } }, mot + o);
+        return b;
+      }));
+      const ph = h('div', { class: 'phrase grow' }, vu(x));
+      shell.root.append(h('h2', null, it.question),
+        h('div', { class: 'card row' }, ph, Z.ear(`${it.question} ${lire}`, { natural: true })), grid, tip);
+      Z.speak(it.question, { natural: true });
+    };
+    lecon();
   }
 
   /* ---------- MESURES DE LONGUEUR : le tableau de conversion ---------- */

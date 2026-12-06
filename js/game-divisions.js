@@ -359,6 +359,81 @@
     }
     return { N: 156, d: 4 };
   }
+  /* une division posée, pas à pas (réutilisée par les devoirs : Z.divPosee) */
+  function divPosee(shell, N, d, onFini, o = {}) {
+    let err = 0;
+    const E = etapesDe(N, d);
+    const U = { i: 0, ph: 0, abaisse: false };
+    let qs = '';
+    const vue = h('div', { class: 'card center pot-zone' });
+    const zone = h('div', { class: 'col' });
+    const draw = (extra = {}) => { vue.innerHTML = ''; vue.append(potence(Object.assign({ N, d, D: E.D, st: E.st, upto: U, q: qs }, extra))); };
+    shell.clear(); shell.setSteps(o.steps ? o.steps[0] : 0, o.steps ? o.steps[1] : 0);
+    shell.root.append(h('h2', null, `${N} ÷ ${d}`), vue, zone);
+
+    const etape = () => {
+      const s = E.st[U.i];
+      zone.innerHTML = ''; U.ph = 0; draw({ hl: 'partiel' });
+      const t = `Dans ${s.X}, combien de fois ${d} ?`;
+      zone.append(h('div', { class: 'consigne-div' }, '1️⃣ ', h('b', null, t), ' ', Z.ear(t)));
+      combienDeFois(s.X, d, zone, () => {
+        qs += s.q; U.ph = 1; draw();
+        const t2 = `Oui, ${s.q}. J'écris ${s.q} au quotient. Je multiplie : ${d} fois ${s.q} ?`;
+        zone.innerHTML = ''; zone.append(h('div', { class: 'consigne-div' }, '2️⃣ ', h('b', null, `Je multiplie : ${d} × ${s.q} = ?`), ' ', Z.ear(`${d} fois ${s.q} ?`)));
+        Z.speak(t2);
+        const g = h('div', { class: 'choices' });
+        zone.append(choix(g, autour(s.p, [d, -d, 1, 10], 0), s.p, (e) => {
+          if (e > 1) err++;
+          U.ph = 2; draw();
+          const t3 = `Je soustrais : ${s.X} moins ${s.p} ?`;
+          zone.innerHTML = ''; zone.append(h('div', { class: 'consigne-div' }, '3️⃣ ', h('b', null, `Je soustrais : ${s.X} − ${s.p} = ?`), ' ', Z.ear(t3)));
+          Z.speak(t3);
+          const g2 = h('div', { class: 'choices' });
+          zone.append(choix(g2, autour(s.r, [1, -1, 2, 10], 0), s.r, (e2) => {
+            if (e2 > 1) err++;
+            U.ph = 3; draw();
+            const last = U.i === E.st.length - 1;
+            const ok = `${s.r} est plus petit que ${d} : c'est bon !`;
+            zone.innerHTML = '';
+            zone.append(h('div', { class: 'tip bon' }, '✅ ', ok));
+            if (last) return finale(ok);
+            const c = E.D[s.e + 1];
+            const t4 = `${ok} Maintenant, j'abaisse le ${c}. Touche le ${c} en haut.`;
+            draw({ abaisser: s.e + 1 });
+            const abaisse = () => { if (U.abaisse) return; Z.sfx.vroum(); U.abaisse = true; draw(); setTimeout(() => { U.i++; U.abaisse = false; etape(); }, 700); };
+            vue.querySelector('.a-abaisser').addEventListener('click', abaisse);
+            zone.append(h('button', { class: 'btn green wide', onclick: abaisse }, `⬇️ J’abaisse le ${c}`));
+            Z.speak(t4);
+          }, () => { err++; Z.speak(`De ${s.p} pour aller jusqu'à ${s.X}, combien faut-il ?`); }));
+        }, () => { err++; Z.speak(`Regarde la table de ${d} : ${d} fois ${s.q}.`); }));
+      }, () => { err++; });
+      Z.speak(t);
+    };
+    const finale = (ok) => {
+      const Q = Number(qs), r = E.st[E.st.length - 1].r;
+      draw({ hl: 'reste' });
+      const t = `${ok} ${parle(N, d)} : le quotient est ${Q}, et le reste est ${r}. La preuve : ${d} fois ${Q}, plus ${r}, égale ${N}. C'est juste !`;
+      zone.append(h('div', { class: 'card center col' },
+        h('div', { class: 'egalite' }, 'Quotient : ', tw('quotient', String(Q))),
+        h('div', { class: 'egalite' }, 'Reste : ', tw('reste', String(r))),
+        h('div', { class: 'preuve-t' }, '🔍 La preuve :'),
+        h('div', { class: 'preuve' }, '(', tw('diviseur', String(d)), ' × ', tw('quotient', String(Q)), ') + ', tw('reste', String(r)), ' = ', tw('dividende', String(N)), ' ✅'),
+        Z.ear(t)),
+        h('button', { class: 'btn orange wide', onclick: () => { Z.sfx.tap(); onFini(err); } }, o.label || 'J’ai fini ! 🏁'));
+      Z.sfx.win(); Z.confetti(60);
+      Z.speak(t);
+    };
+    if (E.prise > 1) {
+      const c0 = E.D[0], X = E.st[0].X;
+      const t = `Dans ${c0}, combien de fois ${d} ? Zéro fois : ${c0}, c'est plus petit que ${d}. Alors je prends 2 chiffres : ${X}.`;
+      draw({ hl: 'partiel' });
+      zone.append(h('div', { class: 'tip' }, '👀 ', t, ' ', Z.ear(t)),
+        h('button', { class: 'btn green wide', onclick: () => { Z.sfx.tap(); etape(); } }, `OK, je prends ${X} ➡️`));
+      Z.speak(t);
+    } else etape();
+  }
+  Z.divPosee = divPosee;
+
   function poser() {
     const shell = Z.shell({ title: 'Je pose' });
     const plan = Z.pal() === 0 ? [2, 2, 3] : Z.pal() === 1 ? [2, 3, 3] : [3, 3, 4];
@@ -381,75 +456,7 @@
     const une = () => {
       if (k >= G) return fin(shell, 4, err, 15, ['Tu sais poser une division !']);
       const { N, d } = genere(plan[k]);
-      const E = etapesDe(N, d);
-      const U = { i: 0, ph: 0, abaisse: false };
-      let qs = '';
-      const vue = h('div', { class: 'card center pot-zone' });
-      const zone = h('div', { class: 'col' });
-      const draw = (extra = {}) => { vue.innerHTML = ''; vue.append(potence(Object.assign({ N, d, D: E.D, st: E.st, upto: U, q: qs }, extra))); };
-      shell.clear(); shell.setSteps(G, k);
-      shell.root.append(h('h2', null, `${N} ÷ ${d}`), vue, zone);
-
-      const etape = () => {
-        const s = E.st[U.i];
-        zone.innerHTML = ''; U.ph = 0; draw({ hl: 'partiel' });
-        const t = `Dans ${s.X}, combien de fois ${d} ?`;
-        zone.append(h('div', { class: 'consigne-div' }, '1️⃣ ', h('b', null, t), ' ', Z.ear(t)));
-        combienDeFois(s.X, d, zone, () => {
-          qs += s.q; U.ph = 1; draw();
-          const t2 = `Oui, ${s.q}. J'écris ${s.q} au quotient. Je multiplie : ${d} fois ${s.q} ?`;
-          zone.innerHTML = ''; zone.append(h('div', { class: 'consigne-div' }, '2️⃣ ', h('b', null, `Je multiplie : ${d} × ${s.q} = ?`), ' ', Z.ear(`${d} fois ${s.q} ?`)));
-          Z.speak(t2);
-          const g = h('div', { class: 'choices' });
-          zone.append(choix(g, autour(s.p, [d, -d, 1, 10], 0), s.p, (e) => {
-            if (e > 1) err++;
-            U.ph = 2; draw();
-            const t3 = `Je soustrais : ${s.X} moins ${s.p} ?`;
-            zone.innerHTML = ''; zone.append(h('div', { class: 'consigne-div' }, '3️⃣ ', h('b', null, `Je soustrais : ${s.X} − ${s.p} = ?`), ' ', Z.ear(t3)));
-            Z.speak(t3);
-            const g2 = h('div', { class: 'choices' });
-            zone.append(choix(g2, autour(s.r, [1, -1, 2, 10], 0), s.r, (e2) => {
-              if (e2 > 1) err++;
-              U.ph = 3; draw();
-              const last = U.i === E.st.length - 1;
-              const ok = `${s.r} est plus petit que ${d} : c'est bon !`;
-              zone.innerHTML = '';
-              zone.append(h('div', { class: 'tip bon' }, '✅ ', ok));
-              if (last) return finale(ok);
-              const c = E.D[s.e + 1];
-              const t4 = `${ok} Maintenant, j'abaisse le ${c}. Touche le ${c} en haut.`;
-              draw({ abaisser: s.e + 1 });
-              const abaisse = () => { if (U.abaisse) return; Z.sfx.vroum(); U.abaisse = true; draw(); setTimeout(() => { U.i++; U.abaisse = false; etape(); }, 700); };
-              vue.querySelector('.a-abaisser').addEventListener('click', abaisse);
-              zone.append(h('button', { class: 'btn green wide', onclick: abaisse }, `⬇️ J’abaisse le ${c}`));
-              Z.speak(t4);
-            }, () => { err++; Z.speak(`De ${s.p} pour aller jusqu'à ${s.X}, combien faut-il ?`); }));
-          }, () => { err++; Z.speak(`Regarde la table de ${d} : ${d} fois ${s.q}.`); }));
-        }, () => { err++; });
-        Z.speak(t);
-      };
-      const finale = (ok) => {
-        const Q = Number(qs), r = E.st[E.st.length - 1].r;
-        draw({ hl: 'reste' });
-        const t = `${ok} ${parle(N, d)} : le quotient est ${Q}, et le reste est ${r}. La preuve : ${d} fois ${Q}, plus ${r}, égale ${N}. C'est juste !`;
-        zone.append(h('div', { class: 'card center col' },
-          h('div', { class: 'egalite' }, 'Quotient : ', tw('quotient', String(Q))),
-          h('div', { class: 'egalite' }, 'Reste : ', tw('reste', String(r))),
-          h('div', { class: 'preuve-t' }, '🔍 La preuve :'),
-          h('div', { class: 'preuve' }, '(', tw('diviseur', String(d)), ' × ', tw('quotient', String(Q)), ') + ', tw('reste', String(r)), ' = ', tw('dividende', String(N)), ' ✅'),
-          Z.ear(t)),
-          h('button', { class: 'btn orange wide', onclick: () => { Z.sfx.tap(); k++; une(); } }, k + 1 < G ? 'Division suivante ➡️' : 'J’ai fini ! 🏁'));
-        Z.sfx.win(); Z.confetti(60);
-        Z.speak(t);
-      };
-      if (E.prise > 1) {
-        const c0 = E.D[0], X = E.st[0].X;
-        const t = `Dans ${c0}, combien de fois ${d} ? Zéro fois : ${c0}, c'est plus petit que ${d}. Alors je prends 2 chiffres : ${X}.`;
-        draw({ hl: 'partiel' });
-        zone.append(h('div', { class: 'tip' }, '👀 ', t, ' ', Z.ear(t)),
-          h('button', { class: 'btn green wide', onclick: () => { Z.sfx.tap(); etape(); } }, `OK, je prends ${X} ➡️`));
-        Z.speak(t);
-      } else etape();
+      divPosee(shell, N, d, (e) => { err += e; k++; une(); }, { steps: [G, k], label: k + 1 < G ? 'Division suivante ➡️' : 'J’ai fini ! 🏁' });
     };
     intro();
   }
