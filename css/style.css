@@ -613,3 +613,33 @@ button { font-family: inherit; color: inherit; letter-spacing: inherit; cursor: 
 .grille.mesures td.zero { color: #b45309; }
 .grille.mesures td.cur.rempli { color: #b45309; }
 .choices.trois-mes .choice { min-width: 0; padding-left: 4px; padding-right: 4px; font-size: 1.25em; white-space: nowrap; }
+
+/* ---------- Lire et écrire (Doudou) ---------- */
+.world.w9 { background: linear-gradient(135deg, #0ea5e9, #1d4ed8); }
+.etape-lire.conseil { border-color: #0ea5e9; box-shadow: 0 0 0 4px #bae6fd; }
+.texte-lire { position: relative; line-height: 1.7; font-size: 1.12em; }
+.texte-lire p { margin: .35em 0; padding: 2px 6px; border-radius: 8px; }
+.texte-lire.petit { font-size: .95em; }
+.texte-lire .ear { float: right; margin-left: 8px; }
+.texte-lire p.indice-p, mark.indice { background: #fde68a; box-shadow: 0 0 0 3px #f59e0b inset; color: inherit; border-radius: 6px; padding: 0 4px; }
+.question.q-lire { font-size: 1.3em; line-height: 1.35; }
+.sorte-q { text-align: center; font-weight: 700; color: #1d4ed8; margin: 4px 0 8px; }
+.tip.ok-tip { background: #dcfce7; border-color: #86efac; }
+.phrase-construite { min-height: 64px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px; border: 3px dashed #93c5fd; border-radius: 16px; background: #fff; margin-bottom: 12px; }
+.phrase-construite.ok { border-style: solid; border-color: #16a34a; background: #f0fdf4; }
+.morceaux { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 12px; }
+.morceau { font: inherit; font-size: 1.15em; font-weight: 700; padding: 10px 14px; border-radius: 14px; border: 3px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.morceau.pris { background: #dbeafe; border-color: #60a5fa; }
+.morceau.ponct { min-width: 52px; background: #fef3c7; border-color: #f59e0b; }
+.etape-histoire { display: block; text-align: left; background: #fff; border: 3px solid var(--line); color: var(--ink); font-weight: 600; line-height: 1.45; }
+.etape-histoire .ear { float: right; margin-left: 8px; }
+.histoire-ok { background: #f0fdf4; border: 2px solid #86efac; line-height: 1.45; padding: 10px 12px; }
+.shake { animation: shake .4s; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.debut-phrase { font-size: 1.2em; color: #1d4ed8; }
+.btn.idee { text-align: left; background: #fff; border: 3px solid var(--line); color: var(--ink); font-weight: 600; line-height: 1.4; }
+.btn.idee .ear { float: right; margin-left: 8px; }
+.ecrit-libre { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.1em; padding: 10px; border-radius: 12px; border: 3px solid var(--line); }
+.coche { font: inherit; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 10px; color: var(--ink); line-height: 1.4; cursor: pointer; }
+.coche.on { background: #f0fdf4; border-color: #86efac; }
+.texte-lire.petit p { margin: .15em 0; line-height: 1.45; }
