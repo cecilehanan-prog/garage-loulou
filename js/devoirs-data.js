@@ -42,8 +42,22 @@ window.ZDEVOIRS = {
   items: [
     {
       id: 'poesie', type: 'poesie', pour: 'Lundi 7 · copie en entier, apprends le 1er tiers', part: '13',
-      titre: 'À vol d’oiseau', auteur: '',
+      titre: 'À vol d’oiseau', auteur: 'Michel Luneau',
+      texte: 'Où va-t-il, l’oiseau sur la mer ?\nIl vole, il vole …\nA-t-il au moins une boussole ?\nSi un coup de vent\nLui rabat les ailes,\nIl tombera dans l’eau.\nEt ne sait pas nager.\nEt que va-t-il manger ?\nEt si ses forces l’abandonnent,\nQui le secourra ?\nPersonne.\nPourvu qu’il aperçoive à temps\nUne petite crique !\nC’est tellement loin, l’Amérique …',
       consigne: 'Copie la poésie en entier, réponds aux questions, et apprends le premier tiers.'
+    },
+    {
+      id: 'questionsPoesie', type: 'questions', pour: 'Lundi 7 · questions sur la poésie', titre: 'Questions sur « À vol d’oiseau »',
+      consigne: 'Voici les 7 questions sur la poésie, et ce qu’on peut répondre. Relis bien le poème pour trouver.',
+      questions: [
+        { q: 'Où va l’oiseau sur la mer ?', rep: 'Au début, on ne sait pas : le poète se pose la question. L’oiseau vole au-dessus de la mer, loin de la terre.', court: 'On ne sait pas : il vole au-dessus de la mer', faux: ['Il nage dans la mer', 'Il rentre à son nid'] },
+        { q: 'Pourquoi aurait-il besoin d’une boussole ?', rep: 'Pour trouver son chemin et ne pas se perdre au-dessus de la mer.', court: 'Pour trouver son chemin', faux: ['Pour savoir l’heure', 'Pour attraper des poissons'] },
+        { q: 'Que peut faire le vent à l’oiseau ?', rep: 'Un coup de vent peut lui rabattre les ailes : alors il tombera dans l’eau.', court: 'Lui rabattre les ailes et le faire tomber dans l’eau', faux: ['L’aider à voler plus vite', 'Le ramener chez lui'] },
+        { q: 'Sait-il nager ?', rep: 'Non, il ne sait pas nager.', court: 'Non', faux: ['Oui, très bien', 'Un petit peu'] },
+        { q: 'Que se demande le poète ?', rep: 'Il se demande ce que l’oiseau va manger, et qui le secourra si ses forces l’abandonnent.', court: 'Ce que l’oiseau va manger', faux: ['Quelle heure il est', 'De quelle couleur est l’oiseau'] },
+        { q: 'Qui le secourra si ses forces l’abandonnent ?', rep: 'Personne ne le secourra.', court: 'Personne', faux: ['Un bateau', 'Les autres oiseaux'] },
+        { q: 'Où va-t-il ?', rep: 'Il va en Amérique : c’est tellement loin !', court: 'En Amérique', faux: ['En Afrique', 'Dans une petite crique'] }
+      ]
     },
     {
       id: 'conjug', type: 'conjug', pour: 'Lundi 7', titre: 'Le verbe tirer au passé composé', temps: 'passé composé',

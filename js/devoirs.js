@@ -354,7 +354,8 @@
   const same = (a, b) => a === b || (b.length >= 4 && lev(a, b) <= 1) || (b.length >= 7 && lev(a, b) <= 2);
 
   function poemLines(it) {
-    const p = poemOf(it.titre) || {};
+    const p = Object.assign({ texte: it.texte || '', part: it.part }, poemOf(it.titre) || {});
+    if (!p.texte) p.texte = it.texte || '';
     if (!p.texte) return null;
     let lines = p.texte.split('\n').map(l => l.trim());
     while (lines.length && !lines[lines.length - 1]) lines.pop();
@@ -533,7 +534,7 @@
     shell.clear();
     const p = poemOf(it.titre) || {};
     const ta = h('textarea', { rows: 12, placeholder: 'Un vers par ligne.\nUne ligne vide entre deux strophes.' });
-    ta.value = p.texte || '';
+    ta.value = p.texte || it.texte || '';
     const part = h('select', null, h('option', { value: 'tout' }, 'En entier'), h('option', { value: '23' }, 'Les 2 premiers tiers'), h('option', { value: '13' }, 'Le premier tiers'));
     part.value = p.part || it.part || 'tout';
     shell.root.append(h('div', { class: 'parent col' },
