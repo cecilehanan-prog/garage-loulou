@@ -29,7 +29,8 @@
    • pose     : calculs posés pas à pas : calculs = [['×', 486, 18], ['÷', 153, 3]].
    • trous    : phrases à trous (é ou er…) : phrases = [[texte avec ¤, [bonnes fins]]], choix,
                 astuce, exemples, pourquoi (par fin), indice(mot, fin).
-   • poesie   : part: '13' = apprendre le premier tiers (réglage par défaut proposé à Maman).
+   • poesie   : part: '13' = apprendre le premier tiers, '23' = les 2 premiers tiers, 'v6' = les 6 premiers vers
+                (réglage par défaut proposé à Maman).
    • mathador : sans « cible », Jasmin tape le nombre à atteindre la première fois.
    • ranger   : classer dans des colonnes : groupes = [{ nom, e, sens }], mots = [[mot, n° du groupe, pourquoi]].
    • ico      : (facultatif, tous types) l’emoji de l’exercice dans la liste.
@@ -43,10 +44,10 @@ window.ZDEVOIRS = {
   id: '2026-12-07', titre: 'Semaine du 7 décembre',
   items: [
     {
-      id: 'poesie', type: 'poesie', pour: 'Lundi 7 · copie en entier, apprends le 1er tiers', part: '13',
+      id: 'poesie', type: 'poesie', pour: 'Lundi 7 · copie en entier, apprends les 6 premiers vers', part: 'v6',
       titre: 'À vol d’oiseau', auteur: 'Michel Luneau',
       texte: 'Où va-t-il, l’oiseau sur la mer ?\nIl vole, il vole …\nA-t-il au moins une boussole ?\nSi un coup de vent\nLui rabat les ailes,\nIl tombera dans l’eau.\nEt ne sait pas nager.\nEt que va-t-il manger ?\nEt si ses forces l’abandonnent,\nQui le secourra ?\nPersonne.\nPourvu qu’il aperçoive à temps\nUne petite crique !\nC’est tellement loin, l’Amérique …',
-      consigne: 'Copie la poésie en entier, réponds aux questions, et apprends le premier tiers.'
+      consigne: 'Copie la poésie en entier, réponds aux questions, et apprends les 6 premiers vers, jusqu’à « Il tombera dans l’eau ».'
     },
     {
       id: 'questionsPoesie', type: 'questions', pour: 'Lundi 7 · questions sur la poésie', titre: 'Questions sur « À vol d’oiseau »',

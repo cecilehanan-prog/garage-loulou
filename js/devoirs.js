@@ -354,12 +354,16 @@
   const same = (a, b) => a === b || (b.length >= 4 && lev(a, b) <= 1) || (b.length >= 7 && lev(a, b) <= 2);
 
   function poemLines(it) {
-    const p = Object.assign({ texte: it.texte || '', part: it.part }, poemOf(it.titre) || {});
+    const p = Object.assign({ texte: it.texte || '', part: it.part }, (poemOf(it.titre) || {}).texte ? poemOf(it.titre) : {});
     if (!p.texte) p.texte = it.texte || '';
     if (!p.texte) return null;
     let lines = p.texte.split('\n').map(l => l.trim());
     while (lines.length && !lines[lines.length - 1]) lines.pop();
-    if ((p.part === '23' || p.part === '13') && !it.entier) {
+    if (/^v\d+$/.test(p.part || '') && !it.entier) {
+      const real = lines.map((l, i) => l ? i : -1).filter(i => i >= 0);
+      const keep = real[Math.min(real.length, Number(p.part.slice(1))) - 1];
+      if (keep != null) lines = lines.slice(0, keep + 1);
+    } else if ((p.part === '23' || p.part === '13') && !it.entier) {
       const real = lines.map((l, i) => l ? i : -1).filter(i => i >= 0);
       const keep = real[Math.ceil(real.length * (p.part === '13' ? 1 : 2) / 3) - 1];
       lines = lines.slice(0, keep + 1);
@@ -535,8 +539,9 @@
     const p = poemOf(it.titre) || {};
     const ta = h('textarea', { rows: 12, placeholder: 'Un vers par ligne.\nUne ligne vide entre deux strophes.' });
     ta.value = p.texte || it.texte || '';
-    const part = h('select', null, h('option', { value: 'tout' }, 'En entier'), h('option', { value: '23' }, 'Les 2 premiers tiers'), h('option', { value: '13' }, 'Le premier tiers'));
-    part.value = p.part || it.part || 'tout';
+    const part = h('select', null, h('option', { value: 'tout' }, 'En entier'), h('option', { value: '23' }, 'Les 2 premiers tiers'), h('option', { value: '13' }, 'Le premier tiers'),
+      /^v\d+$/.test(it.part || '') ? h('option', { value: it.part }, `Les ${it.part.slice(1)} premiers vers`) : null);
+    part.value = (p.texte && p.part) || it.part || 'tout';
     shell.root.append(h('div', { class: 'parent col' },
       h('h2', null, '⚙️ Pour Maman : la poésie'),
       h('p', null, `Tape ou colle le texte de « ${it.titre} »${it.auteur ? ` (${it.auteur})` : ''}, tel qu’il est dans le cahier de Jasmin. Il reste seulement sur ce téléphone.`),
