@@ -602,3 +602,14 @@ button { font-family: inherit; color: inherit; letter-spacing: inherit; cursor: 
 .operation .cell.ret { font-size: .5em; width: 1.56em; color: #dc2626; vertical-align: bottom; }
 .operation .ret-row { min-height: .7em; }
 .operation .res { color: #15803d; }
+
+/* ---------- L'Atelier des Mesures (Moezeh) ---------- */
+.world.w8 { background: linear-gradient(135deg, #16a34a, #166534); }
+.etape-mes.conseil { border-color: #16a34a; box-shadow: 0 0 0 4px #bbf7d0; }
+.gros-emoji { font-size: 3.6em; line-height: 1.1; }
+.fig-mes { width: 100%; max-width: 300px; margin: 0 auto; }
+.fig-mes svg { width: 100%; height: auto; display: block; }
+.regle-mes { font-weight: 700; font-size: 1.05em; line-height: 1.5; }
+.grille.mesures td.zero { color: #b45309; }
+.grille.mesures td.cur.rempli { color: #b45309; }
+.choices.trois-mes .choice { min-width: 0; padding-left: 4px; padding-right: 4px; font-size: 1.25em; white-space: nowrap; }
