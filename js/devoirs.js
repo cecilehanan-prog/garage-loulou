@@ -48,9 +48,9 @@
     Z.endScreen(shell, { medal: '📚', title: isOld() ? 'Révision terminée !' : 'Exercice terminé !', eclairs, xp: eclairs, lines, kind: 'devoirs', detail: D().id + ':' + it.id, again: back, againLabel: '📚 Mes devoirs' });
   }
 
-  const ICO = { verbes: '✏️', sujet: '🟥', mathador: '🔢', poesie: '📜', suite: '🧮', mots: '🔤', groupes: '📘', table: '✖️', phrases: '🧩', conjug: '🔁', mesures: '📏', familles: '👨‍👩‍👧', questions: '🏛️', tresor: '💎', pose: '✍️', trous: '🔡' };
+  const ICO = { verbes: '✏️', sujet: '🟥', mathador: '🔢', poesie: '📜', suite: '🧮', mots: '🔤', groupes: '📘', table: '✖️', phrases: '🧩', conjug: '🔁', mesures: '📏', familles: '👨‍👩‍👧', questions: '🏛️', tresor: '💎', pose: '✍️', trous: '🔡', ranger: '🗂️' };
   const itemBtn = (it, s, wid) => h('button', { class: 'devoir' + (s.done[it.id] ? ' fait' : ''), onclick: () => { Z.sfx.vroum(); Z.go('devoir', it.id, wid); } },
-    h('span', { class: 'd-ico' }, s.done[it.id] ? '✅' : ICO[it.type]),
+    h('span', { class: 'd-ico' }, s.done[it.id] ? '✅' : (it.ico || ICO[it.type])),
     h('span', { class: 'grow' }, it.titre, h('small', null, it.pour)),
     h('span', { class: 'd-go' }, '▶'));
 
@@ -95,7 +95,7 @@
         const s = storeOf(w.id), done = w.items.filter(i => s.done[i.id]).length;
         return h('button', { class: 'devoir', onclick: () => { Z.sfx.vroum(); Z.go('devoirs', w.id); } },
           h('span', { class: 'd-ico' }, '📦'),
-          h('span', { class: 'grow' }, w.titre, h('small', null, w.items.map(i => ICO[i.type]).join(' ') + ` · ${done}/${w.items.length} faits`)),
+          h('span', { class: 'grow' }, w.titre, h('small', null, w.items.map(i => i.ico || ICO[i.type]).join(' ') + ` · ${done}/${w.items.length} faits`)),
           h('span', { class: 'd-go' }, '▶'));
       }),
       h('button', { class: 'btn ghost wide', onclick: () => { Z.sfx.tap(); Z.go('devoirs'); } }, '📚 Les devoirs de la semaine'));
@@ -107,7 +107,7 @@
     const it = D().items.find(i => i.id === id);
     const shell = Z.shell({ title: it.titre });
     Z.plurielS = ['verbes', 'sujet', 'conjug', 'phrases', 'trous'].includes(it.type);
-    ({ verbes, sujet, mathador, poesie, suite, mots, groupes, table, phrases, conjug, mesures, familles, questions, tresor, pose, trous })[it.type](shell, it);
+    ({ verbes, sujet, mathador, poesie, suite, mots, groupes, table, phrases, conjug, mesures, familles, questions, tresor, pose, trous, ranger })[it.type](shell, it);
   };
 
   /* ---------- VERBES À ACCORDER ---------- */
@@ -923,6 +923,56 @@
   }
 
   /* ---------- LEÇON À SAVOIR (questions / réponses) : on écoute, puis on retrouve la réponse ---------- */
+
+  /* RANGER : classer des éléments dans 2 colonnes (ou plus), avec une explication pour chacun.
+     groupes = [{ nom, e, sens }], mots = [[mot, n° du groupe, pourquoi]] */
+  function ranger(shell, it) {
+    const list = Z.shuffle(it.mots.slice());
+    let n = 0, errors = 0;
+    const intro = () => {
+      shell.clear(); shell.setSteps(list.length, 0);
+      const t = `${it.consigne} ` + it.groupes.map(g => `${g.nom} : ${g.sens}`).join('. ') + '.';
+      shell.root.append(h('h2', null, (it.ico || '🗂️') + ' ' + it.titre), Z.loulouSays(t),
+        h('div', { class: 'card rule' }, it.groupes.map(g => h('div', null, g.e + ' ', h('b', null, g.nom), ' : ', g.sens))),
+        h('button', { class: 'btn orange wide', onclick: () => { Z.sfx.vroum(); ask(); } }, 'C’est parti ! ➡️'));
+    };
+    const ask = () => {
+      if (n >= list.length) return bilan();
+      shell.clear(); shell.setSteps(list.length, n);
+      const [m, gi, pourquoi] = list[n];
+      let tries = 0;
+      const tip = h('div', { class: 'tip', style: { display: 'none' } });
+      const grid = h('div', { class: 'choices une-col' }, it.groupes.map((g, k) => {
+        const b = h('button', { class: 'choice mot', onclick: () => {
+          if (b.classList.contains('bad') || grid.dataset.done) return;
+          tries++;
+          if (k === gi) {
+            grid.dataset.done = '1'; b.classList.add('good'); Z.sfx.good(); n++;
+            tip.style.display = ''; tip.textContent = '✅ ' + pourquoi;
+            Z.speak(`Oui ! ${pourquoi}`, { natural: true }).then(() => setTimeout(ask, 600)); return;
+          }
+          errors++; b.classList.add('bad'); Z.sfx.bad();
+          if (tries >= 2) [...grid.children][gi].classList.add('hint-good');
+          tip.style.display = ''; tip.textContent = '💡 ' + pourquoi;
+          Z.speak((tries >= 2 ? '' : 'Pas grave, écoute bien. ') + pourquoi, { natural: true });
+        } }, `${g.e} ${g.nom}`);
+        return b;
+      }));
+      shell.root.append(h('h2', null, it.question || 'Dans quelle colonne ?'),
+        h('div', { class: 'card center row', style: { justifyContent: 'center' } }, h('div', { class: 'question', style: { fontSize: Math.min(3.2, 20 / m.length) + 'em' } }, m), Z.ear(m, { natural: true })),
+        grid, tip);
+      Z.speak(`${m} ?`, { natural: true });
+    };
+    const bilan = () => {
+      shell.clear(); shell.setSteps(list.length, list.length);
+      const t = it.bilan || 'Bravo ! Voici le tableau rangé. Relis-le bien.';
+      shell.root.append(h('h2', null, '📝 ' + (it.titreBilan || 'Le tableau')), Z.loulouSays(t),
+        h('div', { class: 'familles' }, it.groupes.map((g, k) => h('div', { class: 'card col famille' }, h('div', { class: 'lecon-t' }, `${g.e} ${g.nom}`), it.mots.filter(x => x[1] === k).map(x => h('div', null, x[0]))))),
+        h('button', { class: 'btn green wide', onclick: () => { reward(shell, it, 15, [`${list.length} réponses rangées`, nbErr(errors)]); } }, '✅ J’ai compris'));
+    };
+    intro();
+  }
+
   function questions(shell, it) {
     const qs = it.questions;
     let n = 0, errors = 0;
@@ -930,7 +980,7 @@
     const lecon = () => {
       shell.clear(); shell.setSteps(qs.length, 0);
       const t = `${it.consigne} Touche une oreille pour écouter une question et sa réponse. Quand tu es prêt, on joue !`;
-      shell.root.append(h('h2', null, '🏛️ ' + it.titre), Z.loulouSays(t),
+      shell.root.append(h('h2', null, (it.ico || '🏛️') + ' ' + it.titre), Z.loulouSays(t),
         ...qs.map(x => h('div', { class: 'card col qr' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, x.q), Z.ear(`${x.q} ${dit(x)}`, { natural: true })), h('div', null, x.rep))),
         h('button', { class: 'btn orange wide', onclick: () => { Z.sfx.vroum(); order = Z.shuffle(qs.slice()); ask(); } }, 'Je joue ➡️'));
     };
