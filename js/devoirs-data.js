@@ -74,7 +74,7 @@ window.ZDEVOIRS = {
     {
       id: 'mathador', type: 'mathador', pour: 'Mardi 8', titre: 'Le Mathador',
       consigne: 'Avec ces nombres, approche-toi le plus possible du nombre à atteindre.',
-      nombres: [5, 8, 3, 6, 2, 10, 30, 700]
+      nombres: [5, 8, 3, 6, 2, 10, 30, 700], cible: 21260   // cible oubliée dans l'agenda : choisie par Claude (atteignable pile : 700×30 + (10×(6÷2+3) − 8)×5)
     },
     {
       id: 'eer', type: 'trous', pour: 'Mardi 8 · feuille', titre: 'é ou er ?',

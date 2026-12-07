@@ -313,7 +313,7 @@
       const gap = Math.abs(b - it.cible);
       reward(shell, it, gap === 0 ? 25 : 15, [gap === 0 ? `🎯 Pile ${fmt(it.cible)} !` : `Tu arrives à ${fmt(b)}, à ${fmt(gap)} de la cible`, `${log.length} calculs`]);
     };
-    const t = `${it.consigne} Le nombre à atteindre, c’est ${it.cible}. Touche un nombre, puis une opération, puis un autre nombre. Le résultat devient un nouveau nombre. Chaque nombre ne sert qu’une fois.`;
+    const t = `${it.consigne} Le nombre à atteindre, c’est ${fmt(it.cible)}. Touche un nombre, puis une opération, puis un autre nombre. Le résultat devient un nouveau nombre. Chaque nombre ne sert qu’une fois.`;
     shell.clear();
     shell.root.append(h('h2', null, '🔢 ' + it.titre), Z.loulouSays(t, { speak: false }),
       h('div', { class: 'card center' }, h('div', { class: 'emoji-big' }, '🧮🎯')),
