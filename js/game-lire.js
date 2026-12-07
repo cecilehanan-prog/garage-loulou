@@ -1,5 +1,5 @@
 /* =========================================================
-   JEU 9 — L'ATELIER LIRE ET ÉCRIRE (avec Doudou)
+   JEU 9 — L'ATELIER LIRE ET ÉCRIRE (avec les 3 poules : Omelette mène)
    ---------------------------------------------------------
    Bilan de Jasmin (sept.-nov.) : Lire 3/6, Écrire 0/2.
    Programme de CM1 : comprendre un texte, repérer les personnages, faire des
@@ -63,7 +63,7 @@
     const shell = Z.shell({ title: 'Lire et écrire' });
     shell.setSteps(0, 0);
     const s = st(), next = (ETAPES.find(e => !s.done[e.n]) || ETAPES[1]).n;
-    const t = `Salut champion, c'est Doudou ! Bienvenue à l'atelier lire et écrire. Un bon lecteur, c'est un détective : il retourne dans le texte pour trouver les indices. Et un bon écrivain, c'est un mécanicien : il assemble ses phrases dans le bon ordre. Commence par l'étape ${next}.`;
+    const t = `Cot cot ! Salut champion, c'est moi, Omelette, la poule grise ! Ici, c'est moi la cheffe de l'atelier lire et écrire. Coquillette cherche les indices avec toi, et Cacahuète t'aide à écrire tes histoires. Un bon lecteur, c'est un détective : il retourne dans le texte pour trouver les indices. Et un bon écrivain, c'est un mécanicien : il assemble ses phrases dans le bon ordre. Commence par l'étape ${next}.`;
     const textes = s.textes || [];
     shell.root.append(h('h2', null, '📖 Lire et écrire'), Z.loulouSays(t),
       h('div', { class: 'col' }, ETAPES.map(e => h('button', {

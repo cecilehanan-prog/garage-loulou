@@ -12,7 +12,7 @@ Z.go = function (name, ...args) {
   Z.current = name;
   Z.plurielS = false;
   Z.applySpeed();
-  Z.narrator = { mots: 'doudou', tables: 'moezeh', divisions: 'poules', divEtape: 'poules', mesures: 'moezeh', mesEtape: 'moezeh', lire: 'doudou', lireEtape: 'doudou', lireTextes: 'doudou', problemes: 'isis', devoirs: 'franklin', devoir: 'franklin', archives: 'franklin', chambre: 'loulou' }[name] || 'loulou';
+  Z.narrator = { mots: 'doudou', tables: 'moezeh', divisions: 'poules_coquillette', divEtape: 'poules_coquillette', mesures: 'poules_cacahuete', mesEtape: 'poules_cacahuete', lire: 'poules_omelette', lireEtape: 'poules_omelette', lireTextes: 'poules_omelette', route: 'zaptan', problemes: 'isis', devoirs: 'franklin', devoir: 'franklin', archives: 'franklin', chambre: 'loulou' }[name] || 'loulou';
   Z.screens[name](...args);
 };
 
@@ -110,12 +110,12 @@ Z.screens.home = function () {
 
   const worlds = h('div', { class: 'worlds' },
     world('w1', 'doudou', 'Le Garage des Mots', 'Avec Doudou : répare les mots', 'mots', dueWords ? `${dueWords} à revoir` : null),
-    world('w9', 'doudou', 'Lire et écrire', 'Avec Doudou : comprendre un texte, écrire une histoire', 'lire', Z.lireBadge()),
+    world('w9', 'poules_omelette', 'Lire et écrire', 'Avec Omelette et ses copines : comprendre un texte, écrire une histoire', 'lire', Z.lireBadge()),
     world('w2', 'moezeh', 'Grand Prix des Tables', 'Avec Moezeh : les tables de 1 à 11', 'tables'),
-    world('w7', 'poules', 'L’Atelier des Divisions', 'Avec Coquillette et Omelette : apprends à poser une division', 'divisions', Z.divBadge()),
-    world('w8', 'moezeh', 'L’Atelier des Mesures', 'Avec Moezeh : longueurs, masses, durées, périmètre', 'mesures', Z.mesBadge()),
+    world('w7', 'poules_coquillette', 'L’Atelier des Divisions', 'Avec Coquillette et ses copines : apprends à poser une division', 'divisions', Z.divBadge()),
+    world('w8', 'poules_cacahuete', 'L’Atelier des Mesures', 'Avec Cacahuète et ses copines : longueurs, masses, durées, périmètre', 'mesures', Z.mesBadge()),
     world('w3', 'isis', 'Détective Isis', 'Résous les problèmes comme un pro', 'problemes'),
-    world('w4', 'loulou', 'Le Permis Trottinette', 'Avec Loulou : la route, le marché…', 'route'),
+    world('w4', 'zaptan', 'Le Permis Trottinette', 'Avec Zaptan : la route, le marché…', 'route'),
     (() => { const n = Z.devoirsLeft();
       return world('w5', 'franklin', 'Mes devoirs', 'Avec Franklin : les devoirs de l’agenda', 'devoirs', n ? `${n} à faire` : '✅'); })(),
     world('w6', 'loulou', 'Ma chambre', 'Avec Loulou : aménage et range ta chambre', 'chambre', Z.chambreBadge()));
@@ -134,7 +134,7 @@ Z.screens.home = function () {
 };
 
 function welcome() {
-  const t = `Salut ${Z.state.name} ! Moi c'est Loulou. Bienvenue au Garage de Loulou ! Mes copains Doudou, Moezeh et Isis sont là aussi, et Franklin la tortue t'aide pour tes devoirs. Doudou t'aide en français, Moezeh en maths, Isis résout les problèmes avec toi, et moi, je t'apprends à rouler prudent en trottinette. Ici, tu gagnes des éclairs pour décorer ta trottinette Kukirin G2. On y va ?`;
+  const t = `Salut ${Z.state.name} ! Moi c'est Loulou. Bienvenue au Garage de Loulou ! Mes copains sont là aussi : Doudou t'aide à réparer les mots, Moezeh fait le Grand Prix des tables, Isis résout les problèmes avec toi, Franklin la tortue t'aide pour tes devoirs, Zaptan le border collie t'apprend à rouler prudent en trottinette, et les trois poules, Coquillette, Omelette et Cacahuète, tiennent les ateliers. Et moi, je t'aide à ranger ta chambre. Ici, tu gagnes des éclairs pour décorer ta trottinette Kukirin G2. On y va ?`;
   const close = Z.modal(h('div', { class: 'col center' },
     Z.svg(Z.art.cat(), 'mini-cat-big'),
     h('h2', null, 'Salut ! Moi c\'est Loulou 🐾'),
@@ -197,8 +197,8 @@ Z.screens.garage = function (tab = 'model') {
   const who = Z.garageCat || 'loulou', key = tab === 'cat' ? Z.catKey(who) : tab;
   if (!st.owned[key]) st.owned[key] = ['aucun'];
   if (!st.equip[key]) st.equip[key] = 'aucun';
-  const catPick = tab === 'cat' ? h('div', { class: 'tabs cat-pick' }, ['loulou', 'moezeh', 'doudou', 'isis', 'coquillette', 'omelette'].map(c =>
-    h('button', { class: who === c ? 'on' : '', onclick: () => { Z.sfx.tap(); Z.garageCat = c; Z.go('garage', 'cat'); } }, Z.svg(Z.art.cat({ who: c }), 'pick-cat'), (Z.CATS[c] || Z.POULES[c]).name))) : null;
+  const catPick = tab === 'cat' ? h('div', { class: 'tabs cat-pick' }, ['loulou', 'moezeh', 'doudou', 'isis', 'zaptan', 'coquillette', 'omelette', 'cacahuete'].map(c =>
+    h('button', { class: who === c ? 'on' : '', onclick: () => { Z.sfx.tap(); Z.garageCat = c; Z.go('garage', 'cat'); } }, Z.svg(Z.art.cat({ who: c }), 'pick-cat'), (Z.CATS[c] || Z.POULES[c] || { name: 'Zaptan' }).name))) : null;
   const list = tab === 'model' ? ZDATA.models : tab === 'color' ? ZDATA.colors : tab === 'helmet' ? ZDATA.helmets : ZDATA.catItems;
   const grid = h('div', { class: 'shop-grid' }, list.map(it => {
     const owned = st.owned[key].includes(it.id), on = st.equip[key] === it.id;
@@ -217,7 +217,7 @@ Z.screens.garage = function (tab = 'model') {
         Z.sfx.coin(); Z.sfx.win(); Z.confetti(); Z.speak(`Super ! ${it.name} !`);
         Z.go('garage', tab);
       }
-    }, vis, h('div', null, tab === 'cat' && it.id === 'aucun' ? `${(Z.CATS[who] || Z.POULES[who]).name} tout${Z.POULES[who] ? 'e' : ''} simple` : it.name), tab === 'model' && it.bonus ? h('div', { class: 'small-note' }, `+${it.bonus} km/h`) : null, owned ? h('div', { class: 'price' }, on ? '✅ Choisi' : 'À toi') : h('div', { class: 'price' }, it.lvl && lvl < it.lvl ? `🔒 Niveau ${it.lvl}` : `${it.price} ⚡`));
+    }, vis, h('div', null, tab === 'cat' && it.id === 'aucun' ? `${(Z.CATS[who] || Z.POULES[who] || { name: 'Zaptan' }).name} tout${Z.POULES[who] ? 'e' : ''} simple` : it.name), tab === 'model' && it.bonus ? h('div', { class: 'small-note' }, `+${it.bonus} km/h`) : null, owned ? h('div', { class: 'price' }, on ? '✅ Choisi' : 'À toi') : h('div', { class: 'price' }, it.lvl && lvl < it.lvl ? `🔒 Niveau ${it.lvl}` : `${it.price} ⚡`));
   }));
   const nav = h('div', { class: 'nav' },
     h('button', { onclick: () => { Z.sfx.tap(); Z.go('home'); } }, h('span', null, '🏠'), 'Monde'),

@@ -4,9 +4,9 @@
    Zouzou roule sur une piste d'éducation routière, comme celle de
    l'APER (Attestation de Première Éducation à la Route, au programme
    de l'école primaire). Des situations arrivent sur la route :
-   la trottinette s'arrête et Loulou demande « Que fais-tu ? ».
+   la trottinette s'arrête et Zaptan demande « Que fais-tu ? ».
    • Tout est lu à voix haute, les choix sont des images + 2-3 mots.
-   • Pas de chrono, pas de punition : en cas d'erreur, Loulou explique
+   • Pas de chrono, pas de punition : en cas d'erreur, Zaptan explique
      la règle, puis on réessaie. La balade se termine toujours.
    • 8 situations par balade, tirées en priorité parmi celles qui ne
      sont pas encore bien sues (petite répétition espacée).
@@ -200,7 +200,7 @@
 
     const intro = () => {
       shell.clear(); shell.setSteps(ride.length, 0);
-      const t = `Salut ${Z.state.name} ! Moi c'est Loulou. Aujourd'hui, tu passes ton permis trottinette sur la piste ! Sur la route, il y aura des panneaux et des surprises. À chaque fois, je te demande ce que tu fais. Prêt ? En selle !`;
+      const t = `Ouaf ! Salut ${Z.state.name} ! Moi c'est Zaptan, le border collie. Aujourd'hui, tu passes ton permis trottinette sur la piste ! Sur la route, il y aura des panneaux et des surprises. À chaque fois, je te demande ce que tu fais. Prêt ? En selle !`;
       shell.root.append(h('h2', null, '🪪 Le Permis Trottinette'), Z.loulouSays(t, { speak: false }), scene,
         h('button', { class: 'btn green wide', onclick: () => { Z.sfx.vroum(); shell.clear(); shell.root.append(scene, score, panel); setScore(); next(); } }, '🛴 En route !'));
       scene.classList.add('paused');

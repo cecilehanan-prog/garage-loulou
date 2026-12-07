@@ -1,5 +1,5 @@
 /* =========================================================
-   JEU 8 — L'ATELIER DES MESURES (avec Moezeh)
+   JEU 8 — L'ATELIER DES MESURES (avec les 3 poules : Cacahuète mène)
    ---------------------------------------------------------
    Bilan de Jasmin (sept.-nov.) : Mesure 5/11, c'est le point le plus faible
    en maths. Programme de CM1 (grandeurs et mesures) : longueurs, masses,
@@ -151,7 +151,7 @@
     const shell = Z.shell({ title: 'Mesures' });
     shell.setSteps(0, 0);
     const s = ms(), next = (ETAPES.find(e => !s.done[e.n]) || ETAPES[1]).n;
-    const t = `Salut champion, c'est Moezeh ! Bienvenue à mon atelier des mesures. Mesurer, c'est dire combien c'est long, lourd, combien ça contient, ou combien de temps ça dure. On avance étape par étape : commence par l'étape ${next}.`;
+    const t = `Cot cot ! Salut champion, c'est moi, Cacahuète, la petite poule rousse ! Ici, c'est moi la cheffe de l'atelier des mesures. Coquillette tient le mètre, Omelette surveille la balance, et moi, je ne perds jamais une unité de vue ! Mesurer, c'est dire combien c'est long, lourd, combien ça contient, ou combien de temps ça dure. On avance étape par étape : commence par l'étape ${next}.`;
     shell.root.append(h('h2', null, '📏 L’Atelier des Mesures'), Z.loulouSays(t),
       h('div', { class: 'col' }, ETAPES.map(e => h('button', {
         class: 'btn etape-div etape-mes' + (e.n === next ? ' conseil' : ''),

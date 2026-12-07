@@ -207,11 +207,12 @@ Z.speak = function (text, opts = {}) {
      les vrais sons du mot, sans déformation. */
   const singleWord = !/\s/.test(text.trim());
   const cartoon = Z.state.settings.cartoon !== false && !opts.natural && !singleWord && opts.pitch === undefined;
-  const rate = (opts.rate || 1) * Z.state.settings.rate * (cartoon ? (({ loulou: 1.0, moezeh: 1.05, doudou: 0.95, isis: 0.98, franklin: 0.9, poules: 1.05 })[Z.narrator] || 1) : 1);
+  const nk = /^poules/.test(Z.narrator || '') ? 'poules' : Z.narrator;
+  const rate = (opts.rate || 1) * Z.state.settings.rate * (cartoon ? (({ loulou: 1.0, moezeh: 1.05, doudou: 0.95, isis: 0.98, franklin: 0.9, poules: 1.05, zaptan: 1.05 })[nk] || 1) : 1);
   /* Chaque chat a sa voix : Loulou = la plus aiguë (petite voix d'enfant),
      Moezeh = un peu plus grave et tonique (le coach des maths), Doudou = douce et posée */
-  const VOICES = { poules: { p: 1.75, r: 1.05 }, franklin: { p: 1.25, r: 0.9 }, isis: { p: 1.65, r: 0.98 }, loulou: { p: 2.0, r: 1.0 }, moezeh: { p: 1.45, r: 1.05 }, doudou: { p: 1.8, r: 0.95 } };
-  const vc = VOICES[Z.narrator] || VOICES.loulou;
+  const VOICES = { poules: { p: 1.75, r: 1.05 }, franklin: { p: 1.25, r: 0.9 }, isis: { p: 1.65, r: 0.98 }, loulou: { p: 2.0, r: 1.0 }, moezeh: { p: 1.45, r: 1.05 }, doudou: { p: 1.8, r: 0.95 }, zaptan: { p: 1.3, r: 1.05 } };
+  const vc = VOICES[nk] || VOICES.loulou;
   const pitch = opts.pitch !== undefined ? opts.pitch : cartoon ? vc.p : 1.0;
   return (async () => {
     await Z.wait(60);
@@ -532,24 +533,29 @@ Z.art.franklin = function ({ mood = 'happy' } = {}) {
   </svg>`;
 };
 
-/* ---------- Coquillette (la noire, à gauche) et Omelette (la grise, à droite), toujours ensemble : l'atelier des divisions ---------- */
+/* ---------- Les 3 poules, toujours ensemble : Coquillette (la noire), Omelette (la grise), Cacahuète (la petite rousse).
+   Elles sont sur 3 ateliers, et sur chacun c'est une autre qui mène la danse (devant, en grand) :
+   divisions = Coquillette, mesures = Cacahuète, lire et écrire = Omelette. ---------- */
 Z.POULES = {
   coquillette: { name: 'Coquillette', body: '#1f2026', wing: '#3a3d4a', shade: '#0b0c10' },
-  omelette: { name: 'Omelette', body: '#9ca3af', wing: '#c7ccd3', shade: '#6b7280' }
+  omelette: { name: 'Omelette', body: '#9ca3af', wing: '#c7ccd3', shade: '#6b7280' },
+  cacahuete: { name: 'Cacahuète', body: '#c2581c', wing: '#e8843f', shade: '#7c2d12' }
 };
-Z.art.poules = function ({ mood = 'happy' } = {}) {
-  return Z.pouleSvg([[116, 0.98, true, 'omelette'], [2, 1.05, false, 'coquillette']], mood);
+/* narrateur 'poules_<cheffe>' : la cheffe devant au milieu, les deux autres derrière */
+Z.art.poules = function ({ mood = 'happy', lead = 'coquillette' } = {}) {
+  const autres = ['coquillette', 'omelette', 'cacahuete'].filter(x => x !== lead);
+  return Z.pouleSvg([[-4, 0.78, false, autres[0], null, 10], [124, 0.78, true, autres[1], null, 10], [24, 1.02, false, lead, null, 2]], mood);
 };
 /* une poule seule (garage) */
 Z.art.poule = function (id, { acc, mood = 'happy' } = {}) {
   return Z.pouleSvg([[24, 1.2, false, id, acc]], mood, -12);
 };
 Z.pouleSvg = function (list, mood, dy = 0) {
-  const poule = (tx, sc, flip, body, wing, shade, acc) => {
+  const poule = (tx, sc, flip, body, wing, shade, acc, ty = 0) => {
     const eye = mood === 'think'
       ? `<path d="M37 31 q4 -3 8 0" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
       : `<circle cx="41" cy="31" r="4.6" fill="#fff"/><circle cx="42" cy="31.5" r="2.8" fill="#111"/><circle cx="43" cy="30" r="1" fill="#fff"/>`;
-    return `<g transform="translate(${tx} 0) scale(${flip ? -sc : sc} ${sc})">
+    return `<g transform="translate(${tx} ${ty}) scale(${flip ? -sc : sc} ${sc})">
       <path d="M8 66 Q-6 48 4 36 Q10 50 16 52 Q8 40 14 30 Q20 46 26 54 Z" fill="${shade}"/>
       <ellipse cx="30" cy="70" rx="25" ry="21" fill="${body}"/>
       <path d="M14 66 Q28 56 40 68 Q30 84 16 76 Z" fill="${wing}"/>
@@ -569,8 +575,60 @@ Z.pouleSvg = function (list, mood, dy = 0) {
   return `<svg viewBox="0 -4 120 134" class="cat-svg" xmlns="http://www.w3.org/2000/svg">
     <ellipse cx="60" cy="110" rx="46" ry="5" fill="rgba(0,0,0,.18)"/>
     <g transform="translate(0 ${dy})">
-    ${list.map(([tx, sc, flip, id, acc]) => { const c = Z.POULES[id]; return poule(tx, sc, flip, c.body, c.wing, c.shade, acc || Z.state.equip[Z.catKey(id)] || 'aucun'); }).join('')}
+    ${list.map(([tx, sc, flip, id, acc, ty]) => { const c = Z.POULES[id]; return poule(tx, sc, flip, c.body, c.wing, c.shade, acc || Z.state.equip[Z.catKey(id)] || 'aucun', ty); }).join('')}
     </g>
+  </svg>`;
+};
+
+/* ---------- Zaptan, le border collie (noir et blanc) : le permis trottinette ----------
+   Tête noire avec liste blanche, museau et poitrail blancs, oreilles mi-dressées
+   dont la pointe retombe, yeux marron, petite langue rose. Tête centrée comme celle
+   des chats (60,52) pour que les accessoires du garage lui aillent. */
+Z.art.zaptan = function ({ acc, mood = 'happy' } = {}) {
+  const K = '#17171b', W = '#f8f8f6', G = '#d9d9d4';
+  const a = acc || Z.state.equip[Z.catKey('zaptan')] || 'aucun';
+  const eye = (x) => mood === 'think'
+    ? `<path d="M${x - 6} 52 q6 -4 12 0" stroke="#3b2416" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+    : `<ellipse cx="${x}" cy="51" rx="6" ry="6.6" fill="#6b3f1d"/><circle cx="${x}" cy="51.5" r="3.4" fill="#1a0f08"/><circle cx="${x + 2}" cy="48.6" r="1.9" fill="#fff"/>`;
+  return `<svg viewBox="0 -4 120 134" class="cat-svg" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="60" cy="124" rx="40" ry="5" fill="rgba(0,0,0,.18)"/>
+    <!-- queue en panache, bout blanc -->
+    <path class="tail" d="M86 114 q30 -2 26 -34 q-2 -8 -8 -6 q2 22 -20 30 Z" fill="${K}"/>
+    <path d="M112 80 q-2 -8 -8 -6 q1 6 0 10 q5 0 8 -4 Z" fill="${W}"/>
+    <!-- corps -->
+    <ellipse cx="60" cy="98" rx="32" ry="27" fill="${K}"/>
+    <!-- collerette et poitrail blancs -->
+    <path d="M34 84 Q60 72 86 84 Q84 112 72 124 L48 124 Q36 112 34 84 Z" fill="${W}"/>
+    <path d="M44 96 q4 6 0 12 M76 96 q-4 6 0 12 M56 104 q4 5 0 10 M64 104 q-4 5 0 10" stroke="${G}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- pattes avant blanches -->
+    <rect x="40" y="102" width="15" height="20" rx="7" fill="${W}"/><rect x="65" y="102" width="15" height="20" rx="7" fill="${W}"/>
+    <path d="M44 121 v-4 M48 121 v-4 M69 121 v-4 M73 121 v-4" stroke="${G}" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- oreilles mi-dressées, la pointe retombe vers l'extérieur -->
+    <path d="M33 40 Q26 18 34 8 Q44 14 52 30 Z" fill="${K}"/>
+    <path d="M34 8 Q24 8 20 18 Q28 15 33 17 Z" fill="${K}"/>
+    <path d="M36 32 Q32 20 36 14 Q42 20 46 30 Z" fill="#6b5b5b"/>
+    <path d="M87 40 Q94 18 86 8 Q76 14 68 30 Z" fill="${K}"/>
+    <path d="M86 8 Q96 8 100 18 Q92 15 87 17 Z" fill="${K}"/>
+    <path d="M84 32 Q88 20 84 14 Q78 20 74 30 Z" fill="#6b5b5b"/>
+    <!-- tête noire -->
+    <ellipse cx="60" cy="50" rx="30" ry="26" fill="${K}"/>
+    <!-- liste blanche du front jusqu'au museau -->
+    <path d="M56 24 Q60 22 64 24 L66 46 Q76 56 76 66 Q60 78 44 66 Q44 56 54 46 Z" fill="${W}"/>
+    <!-- museau -->
+    <ellipse cx="60" cy="66" rx="16" ry="11" fill="${W}"/>
+    ${eye(46)}${eye(74)}
+    <path d="M40 43 q6 -4 11 -1 M80 43 q-6 -4 -11 -1" stroke="#3a3a40" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- truffe -->
+    <ellipse cx="60" cy="59.5" rx="6.5" ry="4.6" fill="#111"/><ellipse cx="58" cy="58" rx="2" ry="1.2" fill="#fff" opacity=".6"/>
+    <path d="M60 64 v4 M60 68 q-6 5 -11 1 M60 68 q6 5 11 1" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- langue -->
+    <path d="M55 70 q5 1 10 0 q1 9 -5 10 q-6 -1 -5 -10 Z" fill="#f47a8c" stroke="#c2485c" stroke-width="1"/>
+    <path d="M60 71 v5" stroke="#c2485c" stroke-width="1"/>
+    <circle cx="42" cy="64" r="3.4" fill="#f9a8b4" opacity=".55"/><circle cx="78" cy="64" r="3.4" fill="#f9a8b4" opacity=".55"/>
+    <!-- collier vert et médaille en os -->
+    <path d="M38 80 Q60 90 82 80" stroke="#16a34a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M54 88 h12 a2.5 2.5 0 1 1 0 4 a2.5 2.5 0 1 1 0 4 h-12 a2.5 2.5 0 1 1 0 -4 a2.5 2.5 0 1 1 0 -4 Z" fill="#facc15" stroke="#b45309" stroke-width="1"/>
+    ${a !== 'aucun' ? Z.catAcc(a) : ''}
   </svg>`;
 };
 
@@ -591,7 +649,8 @@ Z.catAcc = function (a) {
 Z.art.cat = function ({ acc, mood = 'happy', who } = {}) {
   const id = who || 'loulou';
   if (id === 'franklin') return Z.art.franklin({ mood });
-  if (id === 'poules') return Z.art.poules({ mood });
+  if (/^poules/.test(id)) return Z.art.poules({ mood, lead: id.split('_')[1] || 'coquillette' });
+  if (id === 'zaptan') return Z.art.zaptan({ acc, mood });
   if (Z.POULES[id]) return Z.art.poule(id, { acc, mood });
   const k = Z.CATS[id] || Z.CATS.loulou;
   const a = acc || Z.state.equip[Z.catKey(id)] || 'aucun';
