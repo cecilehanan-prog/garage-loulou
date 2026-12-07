@@ -308,10 +308,51 @@ ZDATA.family = [
   { id: 'charlie', name: 'Charlie' },
   { id: 'gabriel', name: 'Gabriel' }
 ];
-ZDATA.cheers = [
-  "Bravo Zouzou, t'es un champion !", "Trop fort, Zouzou !", "Waouh, quelle fierté !",
-  "Continue comme ça, Zouzou !", "Énorme ! Tu progresses à fond !", "Respect, Zouzou ! Quelle concentration !"
-];
+/* Encouragements : une liste par personne, dans sa façon de parler (langage d'aujourd'hui, jamais vulgaire).
+   Tirés « en sac » : une phrase ne revient qu'une fois que toutes les autres sont passées. */
+ZDATA.cheersBy = {
+  cecile: [
+    "Je suis tellement fière de toi, mon cœur !", "Bravo mon chéri, tu as bien travaillé !",
+    "Quelle belle concentration, Zouzou !", "Tu vois ? Quand tu t'accroches, tu y arrives !",
+    "Waouh, tu m'épates !", "Tes efforts paient, mon grand !", "Ça mérite un gros câlin, ça !",
+    "Tu as pris ton temps, et c'est réussi !", "Ton cerveau a fait du super boulot !",
+    "Tu peux être fier de toi, mon champion !", "C'est beau de te voir progresser !",
+    "Même quand c'est dur, tu continues. Bravo !", "Tu brilles, mon cœur !",
+    "Quel bel effort, je t'embrasse fort !", "Tu deviens super fort, je le vois !",
+    "Mon Zouzou, tu as assuré !", "Je savais que tu pouvais le faire !", "Bravo, tu ne lâches rien !"
+  ],
+  charlie: [
+    "Masterclass, Zouzou !", "T'as trop géré, petit frère !", "C'est validé !",
+    "GG Zouzou, bien joué !", "C'est carré, rien à dire !", "Ça, c'est du niveau pro !",
+    "Tu régales, Zouzou !", "T'es chaud aujourd'hui !", "Le boss du jour, c'est toi !",
+    "Tu montes en puissance, frérot !", "Validé à 100 % !", "Mode turbo activé !",
+    "Big up, petit frère, je suis fier de toi !", "Level up, Zouzou !", "Propre ! Trop stylé !",
+    "Tranquille, t'as tout plié !", "Là, tu m'impressionnes, frérot !", "Respect, t'as été solide !"
+  ],
+  gabriel: [
+    "Trop fort, frérot !", "T'es une machine, Zouzou !", "T'as tout cassé, champion !",
+    "C'est le feu, ce que tu fais !", "Wouah, t'es une légende !", "Ça, c'est un coup de génie !",
+    "Tu gères à fond !", "Je valide à fond !", "T'es le GOAT, Zouzou !", "Tu m'impressionnes grave !",
+    "Encore une victoire pour toi !", "Ça, c'est du lourd !", "T'es en feu aujourd'hui !",
+    "Tu vas plus vite que ta Kukirin !", "Check, petit frère, t'as réussi !", "Incroyable, t'es trop chaud !",
+    "On ne t'arrête plus, Zouzou !", "Bien joué, t'as été trop efficace !"
+  ]
+};
+ZDATA.cheers = [].concat(...Object.values(ZDATA.cheersBy));
+/* tirage sans répétition, mémorisé sur le téléphone */
+ZDATA.pickCheer = function () {
+  let mem = {};
+  try { mem = JSON.parse(localStorage.getItem('zouzou-cheers') || '{}'); } catch (e) { mem = {}; }
+  const ids = ZDATA.family.map(f => f.id).filter(id => id !== mem.last);
+  const id = ids[Math.floor(Math.random() * ids.length)];
+  const all = ZDATA.cheersBy[id];
+  let bag = (mem[id] || []).filter(i => i < all.length);
+  if (!bag.length) bag = all.map((_, i) => i);
+  const i = bag.splice(Math.floor(Math.random() * bag.length), 1)[0];
+  mem[id] = bag; mem.last = id;
+  try { localStorage.setItem('zouzou-cheers', JSON.stringify(mem)); } catch (e) {}
+  return { f: ZDATA.family.find(f => f.id === id), text: all[i] };
+};
 
 ZDATA.problems.splice(1, 0,
   { id: 'f1', e: '🎮', who: 'charlie', schema: 'parties', unknown: 'partie',

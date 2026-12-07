@@ -126,14 +126,21 @@
     const score = (s) => (st[s.id] || 0) + Math.random() * 0.8;   // les moins sues d'abord
     const first = SITUATIONS.find(s => s.start);
     const others = SITUATIONS.filter(s => !s.start).sort((a, b) => score(a) - score(b)).slice(0, PER_RIDE - 1);
-    const list = [first].concat(Z.shuffle(others));
-    // Arrêts "recharge" : révision d'un mot (Doudou) et d'une table (Moezeh) DÉJÀ vus dans les autres jeux
+    const rules = [first].concat(Z.shuffle(others));
+    /* Arrêts "recharge" : chaque ami fait réviser ce qu'il fait dans SA tuile.
+       Doudou = un mot, Moezeh = une table, Isis = un problème au marché,
+       Coquillette = une division, Cacahuète = une mesure, Omelette = une phrase à comprendre.
+       4 amis tirés au hasard à chaque balade : ce ne sont jamais tout à fait les mêmes. */
     const word = Z.shuffle(Z.allWords().filter(w => Z.state.words[w.id]))[0];
     const fact = Z.shuffle(Object.keys(Z.state.facts).filter(k => k.split('x').some(n => +n >= 6)))[0]
       || Z.shuffle(Object.keys(Z.state.facts))[0];
-    if (word) list.splice(3, 0, { bonus: 'word', w: word });
-    list.splice(5, 0, { bonus: 'market' });            // arrêt au marché : rendu de monnaie
-    if (fact) list.splice(word ? 8 : 6, 0, { bonus: 'fact', k: fact });
+    const stops = [{ bonus: 'market' }, { bonus: 'div' }, { bonus: 'mes' }];
+    if (word) stops.push({ bonus: 'word', w: word });
+    if (fact) stops.push({ bonus: 'fact', k: fact });
+    if (Z.LIRE_PHRASES) stops.push({ bonus: 'lire' });
+    const pick = Z.shuffle(stops).slice(0, 4);
+    const list = [];
+    rules.forEach((r, k) => { list.push(r); if (k % 2 === 1 && pick.length) list.push(pick.shift()); });
     return list;
   }
 
@@ -172,6 +179,58 @@
     }
     if (!wrong || wrong === u.t) wrong = Z.pick(['a', 'o', 'é', 'e', 'an', 'on'].filter(x => x !== u.t));
     return { p, units, idx, good: u.t, wrong, word: p.word };
+  }
+
+  /* --- Coquillette : une division (partage en parts égales, sans reste) --- */
+  function divQuiz() {
+    const d = 2 + Z.rand(8), r = 2 + Z.rand(8), N = d * r;
+    const objet = Z.pick([['boulons', 'boîtes', '🔩'], ['œufs', 'paniers', '🥚'], ['graines', 'mangeoires', '🌾'], ['vis', 'tiroirs', '🪛']]);
+    const set = new Set([r]);
+    [r + 1, r - 1, d === r ? r + 2 : d, r + 2].forEach(v => { if (set.size < 3 && v > 0 && v !== r) set.add(v); });
+    return {
+      t: `Cot cot ! Coquillette te fait réviser les divisions. On partage ${N} ${objet[0]} dans ${d} ${objet[1]}, pareil dans chaque. Combien dans chaque ${objet[1].slice(0, -1)} ?`,
+      visu: h('div', { class: 'card center' }, h('div', { style: { fontSize: '2em' } }, objet[2]), h('div', { class: 'question' }, `${N} ÷ ${d}`)),
+      opts: Z.shuffle([...set]), good: r,
+      explain: `${N} divisé par ${d} égale ${r}, car ${d} fois ${r} égale ${N}.`,
+      hint: `Cherche dans la table de ${d} : ${d} fois combien égale ${N} ?`
+    };
+  }
+  /* --- Cacahuète : une conversion de mesure --- */
+  function mesQuiz() {
+    const a = 2 + Z.rand(8);
+    const Q = Z.pick([
+      [`${a} m`, 'cm', a * 100, [a * 10, a * 1000], `1 m = 100 cm, donc ${a} m = ${a * 100} cm.`, 'Dans 1 mètre, il y a 100 centimètres.'],
+      [`${a} kg`, 'g', a * 1000, [a * 100, a * 10], `1 kg = 1 000 g, donc ${a} kg = ${a * 1000} g.`, 'Dans 1 kilo, il y a 1 000 grammes.'],
+      [`${a} km`, 'm', a * 1000, [a * 100, a * 10], `1 km = 1 000 m, donc ${a} km = ${a * 1000} m.`, 'Dans 1 kilomètre, il y a 1 000 mètres.'],
+      [`${a} L`, 'cL', a * 100, [a * 10, a * 1000], `1 L = 100 cL, donc ${a} L = ${a * 100} cL.`, 'Dans 1 litre, il y a 100 centilitres.'],
+      ['1 h', 'min', 60, [100, 30], '1 heure = 60 minutes.', 'Une heure, c’est un tour complet de la grande aiguille : 60 minutes.'],
+      ['2 h', 'min', 120, [200, 60], '1 heure = 60 minutes, donc 2 heures = 120 minutes.', 'Une heure = 60 minutes. Deux heures, c’est 60 plus 60.'],
+      ['1 min', 's', 60, [100, 10], '1 minute = 60 secondes.', 'Une minute, c’est un tour de la trotteuse : 60 secondes.'],
+      ['1 jour', 'h', 24, [12, 60], '1 jour = 24 heures.', 'Une journée entière, le jour et la nuit, dure 24 heures.']
+    ]);
+    const fmt = (n) => n >= 1000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : String(n);
+    const opts = Z.shuffle([Q[2], ...Q[3]]).map(v => `${fmt(v)} ${Q[1]}`);
+    return {
+      t: `Cot cot ! Cacahuète te fait réviser les mesures. ${Q[0]}, ça fait combien de ${({ cm: 'centimètres', g: 'grammes', m: 'mètres', cL: 'centilitres', min: 'minutes', s: 'secondes', h: 'heures' })[Q[1]]} ?`,
+      visu: h('div', { class: 'card center' }, h('div', { style: { fontSize: '2em' } }, '📏'), h('div', { class: 'question' }, `${Q[0]} = ? ${Q[1]}`)),
+      opts, good: `${fmt(Q[2])} ${Q[1]}`, explain: Q[4], hint: Q[5]
+    };
+  }
+  /* --- Omelette : comprendre une phrase (qui ? où ? quand ? pourquoi ?) --- */
+  function lireQuiz() {
+    const [ph, q, bonne, faux, indice] = Z.pick(Z.LIRE_PHRASES);
+    const i0 = ph.indexOf(indice);
+    const box = h('div', { class: 'texte-lire petit' }, ph);
+    const mark = () => { if (i0 >= 0) { box.innerHTML = ''; box.append(ph.slice(0, i0), h('mark', { class: 'indice' }, indice), ph.slice(i0 + indice.length)); } };
+    return {
+      t: `Cot cot ! Omelette te fait lire une phrase. ${ph} ${q}`,
+      show: "Cot cot ! Omelette te fait lire une phrase. Lis-la bien, puis réponds à la question.",
+      visu: h('div', { class: 'col' }, box, h('div', { class: 'q-lire' }, q, ' ', Z.ear(ph + ' ' + q))),
+      opts: Z.shuffle([bonne, ...faux]), good: bonne,
+      explain: `La réponse est écrite dans la phrase : « ${indice} ».`,
+      hint: 'Relis bien la phrase : la réponse est écrite dedans. Je te la surligne.',
+      onGood: mark, onBad: mark
+    };
   }
 
   function factQuiz(k) {
@@ -218,7 +277,7 @@
       scene.classList.remove('paused');
       Z.sfx.vroum();
       // l'objet arrive de la droite, puis la trottinette s'arrête devant
-      const [kind, arg] = s.bonus ? ['emoji', s.bonus === 'market' ? '🧺' : '🔋'] : s.obj;
+      const [kind, arg] = s.bonus ? ['emoji', ({ market: '🧺', div: '📦', mes: '📏', lire: '📖' })[s.bonus] || '🔋'] : s.obj;
       const el = OBJ[kind](arg);
       objBox.appendChild(el);
       if (s.id === 'pieton') objBox.appendChild(h('div', { class: 'zebra' }));
@@ -227,11 +286,11 @@
       setTimeout(() => { scene.classList.add('paused'); Z.sfx.click(); s.bonus ? askBonus(s) : ask(s); }, 2300);
     };
 
-    /* Arrêt recharge : Doudou (mot) ou Moezeh (table) fait réviser, puis on repart */
+    /* Arrêt recharge : un ami fait réviser ce qu'il fait dans sa tuile, puis on repart */
     let bonusE = 0;
     const askBonus = (s) => {
       panel.innerHTML = '';
-      const who = s.bonus === 'word' ? 'doudou' : 'moezeh';
+      const who = ({ word: 'doudou', fact: 'moezeh', market: 'isis', div: 'poules_coquillette', mes: 'poules_cacahuete', lire: 'poules_omelette' })[s.bonus];
       const prev = Z.narrator; Z.narrator = who;
       const done = (first) => {
         const gain = first ? 3 : 1; bonusE += gain;
@@ -241,7 +300,7 @@
       let miss = 0;
       if (s.bonus === 'market') {
         const q = marketQuiz();
-        const t = `Petit arrêt au marché avec Moezeh ! Tu achètes ${q.buy}. Tu paies avec un billet de ${q.bill} euros. Combien d'euros la marchande te rend-elle ?`;
+        const t = `Petit arrêt au marché avec Isis, la détective ! Tu achètes ${q.buy}. Tu paies avec un billet de ${q.bill} euros. Combien d'euros la marchande te rend-elle ?`;
         const tags = h('div', { class: 'row', style: { justifyContent: 'center', flexWrap: 'wrap', gap: '12px' } },
           q.items.map(([[e], p]) => h('div', { class: 'price-tag' }, h('span', { style: { fontSize: '2.2em' } }, e), h('b', null, `${p} €`))),
           h('div', { style: { fontSize: '1.6em' } }, '➡️'),
@@ -264,8 +323,34 @@
           }, `${v} €`);
           return b;
         }));
-        panel.append(Z.loulouSays(t, { speak: false, who: 'moezeh' }), h('div', { class: 'card' }, tags), grid, help);
+        panel.append(Z.loulouSays(t, { speak: false, who }), h('div', { class: 'card' }, tags), grid, help);
         Z.speak(t);
+        return;
+      }
+      if (s.bonus === 'div' || s.bonus === 'mes' || s.bonus === 'lire') {
+        const q = s.bonus === 'div' ? divQuiz() : s.bonus === 'mes' ? mesQuiz() : lireQuiz();
+        const help = h('div');
+        const grid = h('div', { class: 'choices', style: { gridTemplateColumns: q.opts.every(v => String(v).length <= 8) ? '1fr 1fr 1fr' : '1fr' } }, q.opts.map(v => {
+          const b = h('button', {
+            class: 'choice', onclick: () => {
+              if (grid.dataset.done || b.classList.contains('bad')) return;
+              if (v === q.good) {
+                grid.dataset.done = '1'; b.classList.add('good'); Z.sfx.good();
+                help.innerHTML = ''; help.appendChild(h('div', { class: 'card rule' }, '✅ ', q.explain));
+                if (q.onGood) q.onGood();
+                Z.speak(`Bravo ! ${q.explain}`).then(() => done(!miss));
+              } else {
+                miss++; b.classList.add('bad'); Z.sfx.bad();
+                help.innerHTML = ''; help.appendChild(h('div', { class: 'card rule' }, '💡 ', q.hint));
+                if (q.onBad) q.onBad();
+                Z.speak(q.hint);
+              }
+            }
+          }, String(v));
+          return b;
+        }));
+        panel.append(Z.loulouSays(q.show || q.t, { speak: false, who }), q.visu, grid, help);
+        Z.speak(q.t);
         return;
       }
       if (s.bonus === 'word') {

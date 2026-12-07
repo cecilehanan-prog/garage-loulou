@@ -50,7 +50,7 @@ Z.endScreen = function (shell, { medal, title, eclairs, xp, lines = [], kind, ag
     h('div', { class: 'card center col' },
       h('div', { style: { fontSize: '2em', fontWeight: 700 } }, `+ ${eclairs} ⚡`),
       ...lines.map(l => h('div', null, l))),
-    (() => { const f = Z.pick(ZDATA.family); const t = f.name + ' : ' + Z.pick(ZDATA.cheers); setTimeout(() => Z.speak(t, Z.FAMILY_VOICE[f.id] || { pitch: 0.95 }), 3200); return Z.familySays(f.id, t, { speak: false }); })(),
+    (() => { const c = ZDATA.pickCheer(), f = c.f; const t = f.name + ' : ' + c.text; setTimeout(() => Z.speak(t, Z.FAMILY_VOICE[f.id] || { pitch: 0.95 }), 3200); return Z.familySays(f.id, t, { speak: false }); })(),
     Z.svg(Z.art.rider(), 'end-rider'),
     h('button', { class: 'btn green wide', onclick: () => { Z.sfx.tap(); again(); } }, againLabel),
     h('button', { class: 'btn ghost wide', onclick: () => { Z.sfx.tap(); Z.go('home'); } }, '🏠 Retour au monde'));

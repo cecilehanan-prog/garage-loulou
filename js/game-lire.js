@@ -93,6 +93,7 @@
     ['Doudou se cache sous le lit quand l’aspirateur fait du bruit.', 'Où se cache Doudou ?', 'Sous le lit', ['Sous la table', 'Dans le placard'], 'sous le lit'],
     ['Samedi soir, toute la famille regarde un film dans le salon.', 'Quand la famille regarde-t-elle un film ?', 'Samedi soir', ['Dimanche matin', 'Mercredi'], 'Samedi soir']
   ];
+  Z.LIRE_PHRASES = PHRASES;   // aussi utilisées par Omelette aux arrêts du permis trottinette
   const MOTS_Q = {
     Qui: 'Qui ? Je cherche une personne ou un animal.', 'Où': 'Où ? Je cherche un lieu, un endroit.',
     Quand: 'Quand ? Je cherche un moment : un jour, une heure.', Pourquoi: 'Pourquoi ? Je cherche une raison : souvent après « car », « parce que » ou « pour ».',
