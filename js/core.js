@@ -95,7 +95,7 @@ Z.levelInfo = function () {
 
 /* ---------- Paliers de difficulté : facile → moyen → expert ----------
    Ils suivent le niveau (1-3 facile, 4-6 moyen, 7 et plus expert).
-   Maman peut forcer un palier dans l'espace parents. */
+   Maman peut forcer un palier dans l'espace Maman. */
 Z.PALIERS = [
   { id: 'facile', name: 'Facile', ico: '🟢', from: 1 },
   { id: 'moyen', name: 'Moyen', ico: '🟠', from: 4 },
@@ -334,7 +334,7 @@ Z.wordEl = function (parsed, { big = false, tricks = true, cls = '' } = {}) {
       s.segs.map(sg => Z.h('span', { class: tricks ? ('seg-' + sg.k) : '' }, sg.t)))));
 };
 
-/* Tous les mots (programme + mots ajoutés par les parents) */
+/* Tous les mots (programme + mots ajoutés par Maman) */
 Z.allWords = () => {
   const base = ZDATA.words.concat(Z.state.customWords || []), ids = new Set(base.map(w => w.id));
   /* + les mots des devoirs (ils reviennent en révision) */

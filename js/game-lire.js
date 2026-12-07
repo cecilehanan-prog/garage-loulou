@@ -80,14 +80,14 @@
   const PHRASES = [
     ['Ce matin, Loulou dort sur le canapé du salon.', 'Où dort Loulou ?', 'Sur le canapé', ['Dans son panier', 'Dans le jardin'], 'sur le canapé du salon'],
     ['Ce matin, Loulou dort sur le canapé du salon.', 'Quand Loulou dort-il ?', 'Ce matin', ['Ce soir', 'La nuit'], 'Ce matin'],
-    ['Mercredi, Jasmin roule en trottinette jusqu’au parc avec Papa.', 'Avec qui Jasmin roule-t-il ?', 'Avec Papa', ['Avec Maman', 'Avec Loulou'], 'avec Papa'],
-    ['Mercredi, Jasmin roule en trottinette jusqu’au parc avec Papa.', 'Où va Jasmin ?', 'Au parc', ['À l’école', 'Au garage'], 'jusqu’au parc'],
+    ['Mercredi, Jasmin roule en trottinette jusqu’au parc avec Maman.', 'Avec qui Jasmin roule-t-il ?', 'Avec Maman', ['Avec Moezeh', 'Avec Loulou'], 'avec Maman'],
+    ['Mercredi, Jasmin roule en trottinette jusqu’au parc avec Maman.', 'Où va Jasmin ?', 'Au parc', ['À l’école', 'Au garage'], 'jusqu’au parc'],
     ['Coquillette court vite vers le poulailler, car il commence à pleuvoir.', 'Pourquoi Coquillette court-elle ?', 'Parce qu’il pleut', ['Parce qu’elle a faim', 'Parce qu’elle a peur du chat'], 'car il commence à pleuvoir'],
     ['Omelette a pondu un gros œuf blanc dans la paille.', 'Qui a pondu un œuf ?', 'Omelette', ['Coquillette', 'Loulou'], 'Omelette'],
     ['Omelette a pondu un gros œuf blanc dans la paille.', 'Où est l’œuf ?', 'Dans la paille', ['Dans le panier', 'Sous l’arbre'], 'dans la paille'],
     ['Moezeh a grimpé dans l’arbre pour regarder les oiseaux.', 'Pourquoi Moezeh a-t-il grimpé dans l’arbre ?', 'Pour regarder les oiseaux', ['Pour dormir', 'Pour se cacher de Loulou'], 'pour regarder les oiseaux'],
     ['Après l’école, Maman prépare une crêpe au chocolat pour le goûter.', 'Quand Maman prépare-t-elle la crêpe ?', 'Après l’école', ['Avant l’école', 'Le dimanche'], 'Après l’école'],
-    ['Après l’école, Maman prépare une crêpe au chocolat pour le goûter.', 'Qui prépare la crêpe ?', 'Maman', ['Papa', 'Jasmin'], 'Maman'],
+    ['Après l’école, Maman prépare une crêpe au chocolat pour le goûter.', 'Qui prépare la crêpe ?', 'Maman', ['Mamie', 'Jasmin'], 'Maman'],
     ['Le pneu de la trottinette est crevé, alors Jasmin rentre à pied.', 'Pourquoi Jasmin rentre-t-il à pied ?', 'Le pneu est crevé', ['Il est fatigué', 'Il pleut'], 'Le pneu de la trottinette est crevé'],
     ['Doudou se cache sous le lit quand l’aspirateur fait du bruit.', 'Quand Doudou se cache-t-il ?', 'Quand l’aspirateur fait du bruit', ['Quand il a sommeil', 'Quand Maman l’appelle'], 'quand l’aspirateur fait du bruit'],
     ['Doudou se cache sous le lit quand l’aspirateur fait du bruit.', 'Où se cache Doudou ?', 'Sous le lit', ['Sous la table', 'Dans le placard'], 'sous le lit'],
@@ -146,12 +146,12 @@
       'Samedi, Jasmin est parti au parc avec sa trottinette.',
       'Au milieu du chemin, il a entendu un drôle de « pschhh ».',
       'Il s’est arrêté et il a regardé sa roue avant : elle était toute plate.',
-      'Heureusement, Papa avait une pompe et une rustine dans son sac.',
+      'Heureusement, Maman avait une pompe et une rustine dans son sac.',
       'Dix minutes plus tard, Jasmin roulait de nouveau, tout content.'],
       questions: [
         { q: 'Où allait Jasmin ?', bonne: 'Au parc', faux: ['À l’école', 'Chez Mamie'], sorte: 'écrit', cle: 0 },
         { q: 'Que s’est-il passé avec la roue ?', bonne: 'Elle était crevée', faux: ['Elle était cassée en deux', 'Elle était perdue'], sorte: 'devine', cle: 2, pourquoi: 'Le texte ne dit pas « crevée », mais une roue toute plate qui fait « pschhh », c’est une crevaison.' },
-        { q: 'Qui a réparé la roue ?', bonne: 'Papa, avec sa pompe et une rustine', faux: ['Un garagiste', 'Maman'], sorte: 'devine', cle: 3, pourquoi: 'C’est Papa qui avait la pompe et la rustine dans son sac.' },
+        { q: 'Qui a réparé la roue ?', bonne: 'Maman, avec sa pompe et une rustine', faux: ['Un garagiste', 'Un copain'], sorte: 'devine', cle: 3, pourquoi: 'C’est Maman qui avait la pompe et la rustine dans son sac.' },
         { q: 'Comment se sent Jasmin à la fin ?', bonne: 'Content', faux: ['Triste', 'En colère'], sorte: 'écrit', cle: 4 }
       ] },
     { titre: 'Le mystère de l’œuf', e: '🥚', phrases: [
@@ -243,7 +243,7 @@
     'Loulou | mange | ses croquettes | dans la cuisine | .',
     'Ma trottinette | roule | très vite | dans la descente | .',
     'Les poules | picorent | des graines | dans le jardin | .',
-    'Ce matin | , | Papa | a réparé | mon vélo | .',
+    'Ce matin | , | Maman | a réparé | mon vélo | .',
     'Moezeh | dort | sur le radiateur | .',
     'Pendant la récréation | , | je joue | au foot | avec mes copains | .',
     'Est-ce que | tu viens | au parc | avec moi | ?',
@@ -304,7 +304,7 @@
   /* ---------- 4. J'ENCHAÎNE MES IDÉES ---------- */
   const HISTOIRES = [
     { titre: 'Le gâteau', e: '🎂', etapes: ['D’abord, j’ai cassé les œufs d’Omelette dans un saladier.', 'Ensuite, j’ai ajouté la farine, le sucre et le chocolat.', 'Puis, Maman a mis le gâteau au four.', 'Enfin, nous l’avons mangé tout chaud !'] },
-    { titre: 'La balade', e: '🛴', etapes: ['D’abord, j’ai mis mon casque et j’ai pris ma trottinette.', 'Ensuite, j’ai roulé jusqu’au parc avec Papa.', 'Puis, nous avons fait la course dans la grande allée.', 'Enfin, nous sommes rentrés à la maison, fatigués mais contents.'] },
+    { titre: 'La balade', e: '🛴', etapes: ['D’abord, j’ai mis mon casque et j’ai pris ma trottinette.', 'Ensuite, j’ai roulé jusqu’au parc avec Maman.', 'Puis, nous avons fait la course dans la grande allée.', 'Enfin, nous sommes rentrés à la maison, fatigués mais contents.'] },
     { titre: 'Le bain de Doudou', e: '🛁', etapes: ['Un jour, Doudou est tombé dans une flaque de boue.', 'Alors, Maman l’a attrapé pour lui donner un bain.', 'Mais Doudou s’est sauvé en mettant de l’eau partout !', 'Finalement, il s’est séché au soleil sur la terrasse.'] },
     { titre: 'Le réveil', e: '⏰', etapes: ['Ce matin-là, mon réveil n’a pas sonné.', 'Soudain, Loulou a sauté sur mon lit en miaulant.', 'Alors, j’ai vu l’heure et je me suis habillé très vite.', 'Finalement, je suis arrivé à l’école juste à temps.'] }
   ];

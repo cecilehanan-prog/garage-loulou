@@ -293,7 +293,7 @@ button { font-family: inherit; color: inherit; letter-spacing: inherit; cursor: 
 .big-reward { font-size: 96px; text-align: center; line-height: 1.2; animation: popin .6s cubic-bezier(.3, 1.6, .5, 1); }
 .medal { font-size: 90px; text-align: center; }
 
-/* ---------- Espace parents ---------- */
+/* ---------- Espace Maman ---------- */
 .parent h3 { margin: 18px 0 6px; font-size: 1em; }
 .parent table { width: 100%; border-collapse: collapse; font-size: .75em; }
 .parent td, .parent th { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }

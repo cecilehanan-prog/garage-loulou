@@ -290,7 +290,7 @@
         faux: [[M(a + b, 'cm'), 'Il manque un côté : un triangle a 3 côtés.'], [M(P + a, 'cm'), 'Tu as compté un côté deux fois.']],
         indice: 'J’ajoute les 3 côtés du triangle.', regle: `${a} + ${b} + ${c} = ${P}. Le périmètre est ${M(P, 'cm')}.` }; },
     () => { const L = rand(6, 15), l = rand(3, L - 2); const P = 2 * (L + l);
-      return { visu: figRect(L, l, 'm', '#fed7aa'), q: `Papa veut mettre une clôture tout autour du potager. Combien de mètres de clôture${N}?`, bonne: M(P, 'm'),
+      return { visu: figRect(L, l, 'm', '#fed7aa'), q: `Maman veut mettre une clôture tout autour du potager. Combien de mètres de clôture${N}?`, bonne: M(P, 'm'),
         faux: [[M(L + l, 'm'), 'La clôture fait tout le tour : 4 côtés, pas 2.'], [M(L * l, 'm') === M(P, 'm') ? M(P - 2, 'm') : M(L * l, 'm'), `${L} × ${l}, c’est la surface du potager, pas la clôture.`]],
         indice: 'Une clôture tout autour, c’est le périmètre.', regle: `Le tour : ${L} + ${l} + ${L} + ${l} = ${M(P, 'm')} de clôture.` }; },
     () => { const c = Z.pick([50, 100, 200]), t = rand(2, 3); const P = 4 * c, D = t * P;

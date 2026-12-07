@@ -1,5 +1,5 @@
 /* =========================================================
-   ÉCRANS : accueil, garage (boutique), album, coffre, parents
+   ÉCRANS : accueil, garage (boutique), album, coffre, espace Maman
    ========================================================= */
 const { h } = Z;
 const app = document.getElementById('app');
@@ -79,10 +79,10 @@ Z.screens.home = function () {
     h('span', { class: 'chip bolt' }, '⚡ ', String(st.eclairs)),
     h('div', { class: 'spacer' }),
     h('button', {
-      class: 'home-btn', 'aria-label': 'Espace parents', title: 'Espace parents (appui long)',
+      class: 'home-btn', 'aria-label': 'Espace Maman', title: 'Espace Maman (appui long)',
       onpointerdown: (e) => { e.currentTarget._t = setTimeout(() => { Z.sfx.click(); Z.go('parent'); }, 1200); },
       onpointerup: (e) => clearTimeout(e.currentTarget._t), onpointerleave: (e) => clearTimeout(e.currentTarget._t),
-      onclick: () => Z.pop('Appui long = parents', 'soft')
+      onclick: () => Z.pop('Appui long = Maman', 'soft')
     }, '⚙️'));
 
   const hello = h('div', { class: 'hello' },
@@ -269,12 +269,12 @@ Z.screens.album = function () {
     h('div', { class: 'card' }, h('h2', null, '🗺️ Carte des tables'), h('p', { class: 'hint' }, 'Les cases deviennent vertes quand tu connais le résultat par cœur.'), facts)), nav);
 };
 
-/* ---------- ESPACE PARENTS ---------- */
+/* ---------- ESPACE MAMAN ---------- */
 Z.screens.parent = function () {
   const st = Z.state;
   const top = h('div', { class: 'topbar' },
     h('button', { class: 'home-btn', onclick: () => Z.go('home') }, '🏠'),
-    h('h2', { class: 'grow', style: { margin: 0 } }, 'Espace parents'));
+    h('h2', { class: 'grow', style: { margin: 0 } }, 'Espace Maman'));
   const words = Z.allWords();
   const rows = words.map(w => {
     const it = st.words[w.id];
